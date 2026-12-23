@@ -48,7 +48,6 @@ main{max-width:max(1800px,96vw);margin:auto;padding:clamp(16px,2.4vw,44px)}
 #jc{text-transform:uppercase}#jc::placeholder{text-transform:none}
 @media(max-width:760px){#share .qr{display:none}}
 .link{background:none;color:var(--deep);text-decoration:underline;padding:0}
-#names button+span{padding-left:0}#names li:has([data-up]){padding-left:0}
 summary{min-height:44px;padding:.6rem 0;font-weight:800;cursor:pointer}
 .ticks{display:grid;grid-template-columns:1fr 1fr}
 .ticks label{display:flex;align-items:center;gap:10px;min-height:44px}
@@ -97,7 +96,6 @@ summary{min-height:44px;padding:.6rem 0;font-weight:800;cursor:pointer}
     <ul id="names"></ul>
     <p id="todo"></p>
     <button class="link" id="clear">Borrar todos</button>
-    <p class="note">Escríbelos como están sentados: después de cada nombre va quien tiene a su izquierda. Con ‹ mueves a alguien un puesto antes.</p>
     <details><summary>Acciones del caos</summary><div id="acts" class="ticks"></div></details>
     <details><summary>Mini retos</summary><div id="retos" class="ticks"></div></details>
     <button class="go wide" id="start">Empezar</button>
@@ -139,7 +137,7 @@ summary{min-height:44px;padding:.6rem 0;font-weight:800;cursor:pointer}
 @keyframes pop{40%{transform:scale(1.07) rotate(-1.5deg)}}
 #grid .who{font-size:1.25rem}
 #grid svg{height:5rem;width:100%;margin:.4rem 0 .2rem}
-#grid .gift{align-self:center;max-width:100%;margin:-.9rem 0 .4rem;background:#fff09a;color:var(--ink);border-radius:2px 2px 12px 2px;padding:.3rem .8rem;font-size:1.1rem;line-height:1.15;overflow-wrap:anywhere;transform:rotate(-2deg);box-shadow:0 3px 0 #3a061033}
+#grid .gift{align-self:center;max-width:100%;margin:-.9rem 0 .4rem;background:#fff09a;color:var(--ink);border-radius:.3rem;padding:.3rem .8rem;font-size:1.1rem;line-height:1.15;overflow-wrap:anywhere;transform:rotate(-2deg);box-shadow:0 3px 0 #3a061033}
 #grid .st{margin:auto 0 0;padding:.35rem 0;font-size:max(14px,.88rem)}
 #grid .rob{margin-top:auto;background:var(--red);width:100%}
 #grid .on{background:var(--ink)}
@@ -176,12 +174,12 @@ dialog .row{justify-content:flex-end}
 }
 #side h2{font-size:1.4rem;margin:0 0 .5rem}
 #side ol{list-style:none;margin:0;padding:0;display:grid;gap:max(7px,.4em);font-size:clamp(.8rem,calc(29.5vh/var(--n)),1.35rem)}
-#side li{display:grid;grid-template-columns:1.7em minmax(0,1fr) minmax(0,1.15fr);gap:.5em;align-items:center;background:#fff;color:var(--ink);border-radius:.6em;padding:.32em .6em;line-height:1.2;font-weight:800}
+#side li{display:grid;grid-template-columns:1.7em minmax(0,1fr) minmax(0,1.15fr);gap:.5em;align-items:center;background:#fff;color:var(--ink);border-radius:.6em;padding:.4em .7em;min-height:2em;line-height:1.2;font-weight:800}
 #side li>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #side .on1{grid-template-columns:1.7em minmax(0,1fr)}
 #side .nn{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
 #side i{font-style:normal;opacity:.7}
-#side b{justify-self:end;max-width:100%;background:#fff09a;border-radius:2px 2px .5em 2px;padding:.12em .5em}
+#side b{justify-self:end;max-width:100%}
 #side small{justify-self:end;font-size:.85em}
 #side .past{background:#f6c9cd}
 #side .ice{background:#bfe8ff}#side .fl{height:1.1em;width:1.1em;margin-right:.35em;vertical-align:-.2em;stroke:#0b5c86}
@@ -263,8 +261,8 @@ const ACTS={ // texto en la ruleta, título, peso
   duelo:['Duelo','te tocó un duelo',10],
   revancha:['Revancha','te tocó la revancha',9],
   hielo:['Congelado','quedas congelado',9],
-  izq:['Todos a la izq.','todos pasan a la izquierda',7],
-  der:['Todos a la der.','todos pasan a la derecha',7],
+  izq:['Al siguiente','todos le dan su regalo al siguiente',7],
+  der:['Al anterior','todos le dan su regalo al anterior',7],
   nada:['Nada','no pasa nada',4]
 };
 const RETOS={
@@ -380,10 +378,10 @@ const Game={
   fail(g){this.done(g,[],`${g.players[g.active]} no logra el reto y sigue con lo suyo`);return{snd:'fail'}},
   hielo(g){g.frozen[g.active]=true;this.done(g,[g.active],`${g.players[g.active]} congela ${this.gift(g,g.hold[g.active])}`);return{freeze:g.active,who:[g.active]}},
   stay(g){this.done(g,[],`${g.players[g.active]} se queda con ${this.gift(g,g.hold[g.active])}`);return{snd:'soft'}},
-  // La lista va en el orden de los asientos: el siguiente es quien está a la izquierda.
+  // Se pasa en el orden de la tabla de la ronda (d=1: al siguiente; d=-1: al anterior), sin importar los asientos.
   pass(g,d){
-    const f=this.free(g),h=[...g.hold],fx=this.moving(g,this.all(g));f.forEach((p,k)=>g.hold[f[(k+d+f.length)%f.length]]=h[p]);g.passed=true;
-    this.done(g,f,`Todos pasan su regalo a la ${d>0?'izquierda':'derecha'}`);return fx;
+    const f=g.order.filter(i=>!g.frozen[i]),h=[...g.hold],fx=this.moving(g,[...g.order]);f.forEach((p,k)=>g.hold[f[(k+d+f.length)%f.length]]=h[p]);g.passed=true;
+    this.done(g,f,`Todos le dan su regalo al ${d>0?'siguiente':'anterior'}`);return fx;
   }
 };
 </script>
@@ -399,7 +397,7 @@ const CFG=window.SANTA_CONFIG||{},LETRAS='BCDFGHJKMNPQRSTVWXYZ23456789';
 const secret=k=>{if(/^sb_secret_/.test(k))return true;try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'}catch{return false}};
 const cfgBad=!CFG.url||!CFG.key?'Falta poner la URL y la clave pública de Supabase en config.js. Mientras tanto, puedes jugar en un solo aparato.'
   :secret(CFG.key)?'La clave de config.js es secreta. Bórrala, cámbiala en Supabase y usa la pública.':'';
-const APP='1.2.5'; // súbela en cada publicación: se ve en la esquina y los aparatos la comparan
+const APP='1.3.0'; // súbela en cada publicación: se ve en la esquina y los aparatos la comparan
 const VER=APP.split('.').reduce((a,n)=>a*1000+ +n,0);$('ver').textContent='v'+APP;
 let synced=false,old=false;
 let room='',client=null,ch=null,joined=false,connecting=false,lost=0,ready=false,dirty=false,writing=false,born=0;
@@ -646,7 +644,7 @@ function draw(){
 const ticks=(o,on,p)=>Object.entries(o).map(([k,[n]])=>`<label for="${p}-${k}"><input type="checkbox" id="${p}-${k}" value="${k}"${on.includes(k)?' checked':''}>${n}</label>`).join('');
 function setup(){
   $('cnt').textContent=S.names.length?`${S.names.length} jugadores`:'¿Quiénes juegan?';
-  $('names').innerHTML=S.names.map((n,i)=>tv()?`<li>${esc(n)}</li>`:`<li>${i?`<button data-up="${i}" aria-label="Mover a ${esc(n)} un puesto antes">‹</button>`:''}<span>${esc(n)}</span><button data-i="${i}" aria-label="Quitar a ${esc(n)}">×</button></li>`).join('');
+  $('names').innerHTML=S.names.map((n,i)=>tv()?`<li>${esc(n)}</li>`:`<li><span>${esc(n)}</span><button data-i="${i}" aria-label="Quitar a ${esc(n)}">×</button></li>`).join('');
   $('clear').hidden=!S.names.length;$('todo').textContent=S.names.length<4?'Agrega los jugadores desde el teléfono.':'Cuando estén todos, toca Empezar en el teléfono.';
   $('acts').innerHTML=ticks(ACTS,S.acts,'a');$('retos').innerHTML=ticks(RETOS,S.retos,'r');
 }
@@ -673,7 +671,7 @@ function view(g){
       if(g.act==='duelo')return g.sel.length?{t:`${a} contra ${q}`,h:`Piedra, papel o tijera. Si gana ${a}, se lleva ${Game.gift(g,g.hold[g.sel[0]])}.`,b:[['won',`Ganó ${a}`,1],['lost',`Ganó ${q}`],['unsel','Volver']],grid:1}:{t:`${a}, ¿a quién retas?`,h:'Si ganas a piedra, papel o tijera, cambian. Si pierdes, no pasa nada.',b:[],pick:pick('Retar')};
       if(g.act==='revancha')return{t,h:(Game.revs(g).length>1?'Puedes recuperar ':'Recuperas ')+Game.revs(g).map(x=>`${Game.gift(g,x)} (${x===g.active?'el primero que abriste':'el último que te robaron'})`).join(' o ')+'.',b:Game.revs(g).map((x,i)=>['rev'+x,`${Game.gift(g,x)} (${x===g.active?'el primero que abriste':'el último que te robaron'})`,!i])};
       if(g.act==='hielo')return{t:`¡${a}, regalo congelado!`,h:'Nadie lo puede tocar hasta su próximo turno.',b:[['hielo','Congelar',1]],grid:1};
-      if(g.act==='izq'||g.act==='der')return{t:`¡Todos a la ${g.act==='izq'?'izquierda':'derecha'}!`,h:`Cada quien pasa su regalo a la persona de ese lado.${g.frozen.some(Boolean)?' Los congelados se saltan.':''}`,b:[['pass','Pasar los regalos',1]],grid:1};
+      if(g.act==='izq'||g.act==='der')return{t:`¡Todos le dan su regalo al ${g.act==='izq'?'siguiente':'anterior'}!`,h:`En el orden de la tabla: ${g.act==='izq'?'el último se lo da al primero':'el primero se lo da al último'}.${g.frozen.some(Boolean)?' Los congelados se saltan.':''}`,b:[['pass','Pasar los regalos',1]],grid:1};
       if(g.act==='nada')return{t:'No pasa nada',h:tiene,b:[['stay','Seguir',1]],grid:1};
       if(g.mode==='pick')return{t:`¡Lo logró! ¿A quién le roba ${a}?`,h:'El regalo robado queda congelado hasta su próximo turno.',b:[],pick:pick('Robar')};
       const[rt,rh,o={}]=RETOS[g.reto],mes=g.reto==='mes',b=[];
@@ -707,8 +705,9 @@ const puppet=()=>{const b=$('box');if(b){b.innerHTML='<svg viewBox="160 50 300 3
 // En la pantalla grande, durante el caos, a la izquierda solo salen las personas de esa jugada.
 function focus(g){
   if(['open','opened'].includes(g.phase))return[g.active];
-  if(!tv()&&g.phase!=='res'||!['do','res'].includes(g.phase)||g.phase==='do'&&['izq','der'].includes(g.act))return null;
-  if(g.phase==='res')return['izq','der'].includes(g.act)?null:g.mark.length?g.mark:[g.active];
+  if(g.phase==='do'&&['izq','der'].includes(g.act))return g.order;
+  if(!tv()&&g.phase!=='res'||!['do','res'].includes(g.phase))return null;
+  if(g.phase==='res')return['izq','der'].includes(g.act)?g.order:g.mark.length?g.mark:[g.active];
   return[g.active,...g.sel,...(g.act==='revancha'?Game.revs(g).map(x=>g.hold.indexOf(x)):[])];
 }
 function card(k,x,{ice,now,on,edit,foot='<p class="st"></p>'}){
@@ -792,7 +791,6 @@ $('dc').onclick=()=>$('dg').close();
 $('add').onsubmit=e=>{e.preventDefault();addNames();$('nm').focus()};
 $('names').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const n=S.names;
-  if(b.dataset.up){const i=+b.dataset.up;[n[i-1],n[i]]=[n[i],n[i-1]];commit();$('names').querySelector(`[data-up="${i-1}"]`)?.focus();return}
   n.splice(+b.dataset.i,1);commit();
 };
 $('clear').onclick=()=>{S.names=[];commit();$('nm').focus()};
