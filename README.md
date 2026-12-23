@@ -38,6 +38,11 @@ python3 -m http.server 8000
 
 Abre `http://localhost:8000`.
 
+## Sonido
+
+`lib/sonido.js` genera los efectos y cuatro villancicos tradicionales, sin archivos de audio. Suena solo en la pantalla
+grande y se activa o desactiva desde el teléfono. El navegador exige un clic o una tecla en esa pantalla antes de sonar.
+
 ## Versión
 
 La constante `APP` de `index.html` se ve en la esquina inferior derecha. Súbela en cada publicación: si un aparato
