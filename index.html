@@ -225,9 +225,9 @@ body.tv:has(#play:not([hidden])){height:100vh;overflow:hidden}
 #grid svg{overflow:visible}
 .tv #grid .st:empty{display:none}
 .tv #play{padding-bottom:0}
-.tv #grid.few{display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(28px,3.6vw,72px)}
-.tv #grid.few>li{flex:0 1 17rem;padding:1.2rem}
-.tv #grid.few svg{height:clamp(7rem,26vh,17rem)}.tv #grid.few .who{font-size:2rem}.tv #grid.few .gift{font-size:clamp(1rem,1.65vw,1.8rem);padding-inline:.6rem}
+body:not(.phone) #grid.few{display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(28px,3.6vw,72px)}
+body:not(.phone) #grid.few>li{flex:0 1 17rem;padding:1.2rem}
+body:not(.phone) #grid.few svg{height:clamp(7rem,26vh,17rem)}body:not(.phone) #grid.few .who{font-size:2rem}body:not(.phone) #grid.few .gift{font-size:clamp(1rem,1.65vw,1.8rem);padding-inline:.6rem}
 </style>
 <button id="net" aria-live="polite" hidden></button>
 <div id="ver"></div>
@@ -397,7 +397,7 @@ const CFG=window.SANTA_CONFIG||{},LETRAS='BCDFGHJKMNPQRSTVWXYZ23456789';
 const secret=k=>{if(/^sb_secret_/.test(k))return true;try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'}catch{return false}};
 const cfgBad=!CFG.url||!CFG.key?'Falta poner la URL y la clave pública de Supabase en config.js. Mientras tanto, puedes jugar en un solo aparato.'
   :secret(CFG.key)?'La clave de config.js es secreta. Bórrala, cámbiala en Supabase y usa la pública.':'';
-const APP='1.2.2'; // súbela en cada publicación: se ve en la esquina y los aparatos la comparan
+const APP='1.2.3'; // súbela en cada publicación: se ve en la esquina y los aparatos la comparan
 const VER=APP.split('.').reduce((a,n)=>a*1000+ +n,0);$('ver').textContent='v'+APP;
 let synced=false,old=false;
 let room='',client=null,ch=null,joined=false,connecting=false,lost=0,ready=false,dirty=false,writing=false,born=0;
