@@ -24,6 +24,9 @@ porque el navegador la necesita. Por eso debe ser la pública.
 1. En el computador, toca **Crear partida**.
 2. En el teléfono, escanea el QR o escribe el código.
 
+La pantalla grande solo muestra el juego; se controla desde el teléfono. Si no hay teléfono, aparece el QR
+y la opción de controlar desde ahí. La tecla F activa la pantalla completa.
+
 Cualquiera que tenga el código puede controlar la partida. Los nombres y regalos viajan por Supabase y se guardan
 en el navegador de cada aparato.
 

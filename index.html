@@ -94,11 +94,13 @@ summary{min-height:44px;padding:.6rem 0;font-weight:800;cursor:pointer}
     <h2 id="cnt">¿Quiénes juegan?</h2>
     <form id="add"><input id="nm" autocomplete="off" maxlength="200" placeholder="Nombre, o varios con comas" aria-label="Nombre del jugador"><button class="go">Agregar</button></form>
     <ul id="names"></ul>
+    <p id="todo"></p>
     <button class="link" id="clear">Borrar todos</button>
     <p class="note">Escríbelos como están sentados: después de cada nombre va quien tiene a su izquierda. Con ‹ mueves a alguien un puesto antes.</p>
     <details><summary>Acciones del caos</summary><div id="acts" class="ticks"></div></details>
     <details><summary>Mini retos</summary><div id="retos" class="ticks"></div></details>
     <button class="go wide" id="start">Empezar</button>
+    <div class="row"><button class="link" id="here">Controlar desde esta pantalla</button><button class="link" id="fulls">Pantalla completa</button></div>
     <button class="link" id="leave">Salir de esta partida</button>
     <p class="note" id="err" role="alert"></p>
   </div>
@@ -146,6 +148,18 @@ dialog h2{font-size:1.7rem}
 dialog input{width:100%;min-height:52px;margin:1rem 0;border:2px solid var(--ink);border-radius:12px;padding:0 .8rem;background:#fff;font-size:max(16px,1.1rem)}
 dialog .row{justify-content:flex-end}
 #qd{text-align:center;width:min(34rem,calc(100vw - 32px))}#qd .qr{width:min(100%,44vh);margin:auto}#qcode{font-size:clamp(2.4rem,9vh,4rem);letter-spacing:.08em;margin:.4rem 0}
+#lostp,#todo,.phone #tvb,.phone #here,.phone #fulls{display:none}
+.tv #act,.tv #foot,.tv #log,.tv #add,.tv details,.tv #start,.tv #clear,.tv #leave,.tv #names~.note:not(#err){display:none}
+.tv #todo{display:block;margin:.4rem 0 1rem;font-weight:800}
+.tv #names li{padding:.45rem .9rem;font-size:1.15rem}
+.tv #share .qr{width:min(14rem,34vh)}.tv #code{font-size:clamp(3rem,5vw,6rem)}
+.tv:not(.alone) #here{display:none}
+.tv #turn{margin-bottom:clamp(14px,2vw,34px)}
+.tv #wheel{width:min(100%,66vh,60rem)}
+.tv #grid{grid-template-columns:repeat(auto-fill,minmax(min(12rem,44%),1fr))}
+.tv #grid svg{height:clamp(5rem,14vh,9rem)}
+.tv.alone #play:not([hidden])~#lostp{display:flex;gap:1rem;align-items:center;position:fixed;z-index:3;right:16px;bottom:16px;background:#fff;color:var(--ink);border-radius:20px;padding:.8rem;max-width:26rem;box-shadow:0 6px 0 #3a061055}
+#lostp .qr{width:8rem;flex:none}#lostp p{margin:0 0 .4rem}#lostp .big{font-size:1.4rem}
 #net{min-height:34px;font-weight:800;position:fixed;right:12px;top:10px;z-index:3;margin:0;background:var(--deep);border-radius:99px;padding:.15rem .8rem;font-size:max(13px,.75rem)}
 #load{display:grid;place-items:center;min-height:90vh;padding:24px;text-align:center;font-size:1.6rem}#load button{font-size:1.1rem}
 @media(max-width:640px){
@@ -163,9 +177,10 @@ dialog .row{justify-content:flex-end}
   <div id="act"></div>
   <div id="stage"></div>
   <ul id="grid"></ul>
-  <div id="foot"><button id="undo">Deshacer</button><button id="full">Pantalla completa</button><button id="hist" aria-expanded="false">Ver jugadas</button><button id="quit">Terminar partida</button></div>
+  <div id="foot"><button id="undo">Deshacer</button><button id="full">Pantalla completa</button><button id="hist" aria-expanded="false">Ver jugadas</button><button id="quit">Terminar partida</button><button id="tvb">Usar solo como pantalla</button></div>
   <ol id="log" hidden></ol>
 </main>
+<aside id="lostp"><div class="qr" role="img"></div><div><p class="big">Sin teléfono</p><p>Escanea para controlar el juego.</p><button id="here2">Controlar desde aquí</button></div></aside>
 
 <dialog id="dg"><form id="df"><h2 id="dt"></h2><input id="di" autocomplete="off" maxlength="40" placeholder="Wafflera, taza, termo…" aria-label="Qué es el regalo"><p id="dp"></p><div class="row"><button type="button" id="dc">Cancelar</button><button class="go" id="dk"></button></div></form></dialog>
 
@@ -236,7 +251,7 @@ const Game={
   // Pasa a la siguiente persona, o a la siguiente etapa si ya pasaron todos.
   next(g){
     const from=g.phase;g.turn++;g.active=-1;g.mode='';g.sel=[];g.mark=[];
-    if(g.turn<g.players.length){g.phase={deal:'spin',open:'openspin',res:'cspin'}[from];return}
+    if(g.turn<g.players.length){g.phase={deal:'spin',open:'openspin',res:'cspin'}[from];if(g.turn===g.players.length-1)this.name(g);return} // si solo falta una persona, pasa directo
     if(from==='deal'){g.phase='own';g.own=[]}
     else if(from==='open'||g.round<g.rounds){g.round++;g.passed=false;this.start(g,'cspin')}
     else g.phase='more';
@@ -313,7 +328,11 @@ let room='',client=null,ch=null,joined=false,connecting=false,lost=0,ready=false
 const net=t=>{$('net').textContent=room?`${room} · ${t}`:'';$('net').hidden=!room};
 // Cada aparato anuncia si es teléfono o pantalla; así todos saben quién está conectado.
 const phone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
-let phones=0;
+let phones=0,solo=false;try{solo=sessionStorage.getItem('santa:control')==='1'}catch{}
+// La pantalla grande solo muestra; controla el teléfono, salvo que alguien elija usarla.
+const tv=()=>!phone&&!solo&&!cfgBad&&!!room;
+const mode=()=>{const c=document.body.classList;c.toggle('tv',tv());c.toggle('alone',tv()&&!phones);c.toggle('phone',phone)};
+const control=v=>{solo=v;try{sessionStorage.setItem('santa:control',v?'1':'')}catch{}mode();draw()};
 function who(){
   if(!joined||!ch)return;
   const all=Object.entries(ch.presenceState()).filter(([k])=>k!==me).map(([,v])=>v[0]),n=all.filter(d=>d?.phone).length,big=all.some(d=>d&&!d.phone);
@@ -321,7 +340,7 @@ function who(){
   net(phone?(big?'Pantalla conectada':'Sin pantalla'):t);
   $('stat').textContent=n?t:'Esperando un teléfono…';$('share').classList.toggle('ok',n>0);
   if(n>phones&&$('qd').open)$('qd').close();
-  phones=n;
+  phones=n;mode();
 }
 const link=()=>location.href.split('#')[0]+'#'+room;
 async function connect(){
@@ -335,7 +354,7 @@ async function connect(){
      .on('presence',{event:'sync'},()=>c===ch&&who())
      .subscribe(st=>{
        if(c!==ch)return;
-       joined=st==='SUBSCRIBED';lost=Date.now();net(joined?'Conectado':'Reconectando…');
+       joined=st==='SUBSCRIBED';lost=Date.now();net(joined?'Conectado':'Reconectando…');if(!joined){phones=0;mode()}
        if(joined){c.track({phone}).catch(()=>{});hello();if(ready)push()}
      });
   }catch{net('Sin conexión')}
@@ -374,7 +393,7 @@ const pack=()=>JSON.stringify(S.game);
 function act(f){
   if(playing)return;
   S.past.push(pack());if(S.past.length>15)S.past.shift();
-  const fx=f(S.game);S.fx=fx?.labels?{...fx,id:me+S.rev}:null;commit();scrollTo(0,0);
+  const fx=f(S.game);S.fx=fx?.labels?.length>1?{...fx,id:me+S.rev}:null;commit();scrollTo(0,0);
 }
 const step=f=>{if(!playing){f(S.game);S.fx=null;commit()}};
 
@@ -418,39 +437,39 @@ async function play(fx){
   playing=false;document.body.classList.remove('busy');draw();
 }
 function draw(){
-  if(playing||!ready)return;
+  mode();if(playing||!ready)return;
   if(S.game&&S.fx&&S.fx.id!==seen)return void play(S.fx);
   $('load').hidden=true;$('setup').hidden=!!S.game;$('play').hidden=!S.game;S.game?board():setup();
 }
 const ticks=(o,on,p)=>Object.entries(o).map(([k,[n]])=>`<label for="${p}-${k}"><input type="checkbox" id="${p}-${k}" value="${k}"${on.includes(k)?' checked':''}>${n}</label>`).join('');
 function setup(){
   $('cnt').textContent=S.names.length?`${S.names.length} jugadores`:'¿Quiénes juegan?';
-  $('names').innerHTML=S.names.map((n,i)=>`<li>${i?`<button data-up="${i}" aria-label="Mover a ${esc(n)} un puesto antes">‹</button>`:''}<span>${esc(n)}</span><button data-i="${i}" aria-label="Quitar a ${esc(n)}">×</button></li>`).join('');
-  $('clear').hidden=!S.names.length;
+  $('names').innerHTML=S.names.map((n,i)=>tv()?`<li>${esc(n)}</li>`:`<li>${i?`<button data-up="${i}" aria-label="Mover a ${esc(n)} un puesto antes">‹</button>`:''}<span>${esc(n)}</span><button data-i="${i}" aria-label="Quitar a ${esc(n)}">×</button></li>`).join('');
+  $('clear').hidden=!S.names.length;$('todo').textContent=S.names.length<4?'Agrega los jugadores desde el teléfono.':'Cuando estén todos, toca Empezar en el teléfono.';
   $('acts').innerHTML=ticks(ACTS,S.acts,'a');$('retos').innerHTML=ticks(RETOS,S.retos,'r');
 }
 
 // Lo que se ve en cada momento: t título, h explicación, b botones [clave, texto, principal], stage, pick(k) botón o texto de cada tarjeta
 function view(g){
   const a=g.players[g.active],n=g.players.length-g.turn,f=n===1?'Falta 1 persona':`Faltan ${n} personas`,tiene=g.active>=0&&g.hold[g.active]!==null?`${a} tiene ${Game.gift(g,g.hold[g.active])}.`:'';
-  const names=()=>wheel(Game.waiting(g).map(i=>g.players[i])),girar=[['name','Girar la ruleta',1]],q=g.players[g.sel[0]];
+  const ult=g.turn===g.players.length-1?'Es la última persona. ':'',names=()=>wheel(Game.waiting(g).map(i=>g.players[i])),girar=[['name','Girar la ruleta',1]],q=g.players[g.sel[0]];
   const pick=(t)=>k=>k===g.active?'Su turno':g.frozen[k]?'Congelado':[t,k];
   switch(g.phase){
     case'spin':return{t:g.turn?'¿Quién sigue?':'¿Quién empieza?',h:`Reparto a ciegas. ${f}.`,b:girar,stage:names()};
-    case'deal':return{t:`${a}, toma un regalo`,h:g.turn?'Te lo quedas sin abrir, o lo cambias por el de otra persona.':'Eres la primera persona, así que te lo quedas sin abrir.',b:[['next','Listo, siguiente',1]],stage:`<div id="card">${wrap.replace('<svg','<svg style="height:min(34vh,20rem);max-width:100%"')}</div>`};
-    case'own':return{t:'¿Alguien tiene el regalo que trajo?',h:'Marca a esas personas antes de abrir. Una sola cambia con alguien al azar; si son varias, cambian entre ellas.',b:[['settle',!g.own.length?'Nadie, a abrir':g.own.length===1?'Girar para buscarle cambio':`Cambiar entre los ${g.own.length}`,1]],pick:k=>[g.own.includes(k)?'Sí, lo trajo':'Es el que trajo',k,g.own.includes(k)]};
+    case'deal':return{t:`${a}, toma un regalo`,h:g.turn?ult+'Te lo quedas sin abrir, o lo cambias por el de otra persona.':'Eres la primera persona, así que te lo quedas sin abrir.',b:[['next','Listo, siguiente',1]],stage:`<div id="card">${wrap.replace('<svg','<svg style="height:min(34vh,20rem);max-width:100%"')}</div>`};
+    case'own':return{t:'¿Alguien tiene el regalo que trajo?',h:(tv()?'Digan quién, antes de abrir. ':'Marca a esas personas antes de abrir. ')+'Una sola cambia con alguien al azar; si son varias, cambian entre ellas.',b:[['settle',!g.own.length?'Nadie, a abrir':g.own.length===1?'Girar para buscarle cambio':`Cambiar entre los ${g.own.length}`,1]],pick:k=>[g.own.includes(k)?'Sí, lo trajo':'Es el que trajo',k,g.own.includes(k)]};
     case'ownres':return{t:'Cambien sus regalos',h:'Todavía sin abrir.',b:[['opening','Listo, a abrir',1]],stage:`<div id="card"><ul id="steps">${g.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`};
     case'openspin':return{t:g.turn?'¿Quién abre ahora?':'¡A abrir los regalos!',h:`${f} por abrir.`,b:girar,stage:names()};
-    case'open':return{t:`${a}, ¡abre tu regalo!`,h:'Pasa al frente y muéstralo.',b:[['open','Escribir qué le tocó',1]],grid:1};
+    case'open':return{t:`${a}, ¡abre tu regalo!`,h:ult+'Pasa al frente y muéstralo.',b:[['open','Escribir qué le tocó',1]],grid:1};
     case'cspin':return{t:g.turn?'¿A quién le toca?':g.round===1?'¡Empieza el caos!':`¡Ronda ${g.round}!`,h:`Ronda ${g.round} de ${g.rounds}. ${f}.`,b:girar,stage:names()};
-    case'act':{const o=Game.options(g);return{t:`${a}, ¿qué te toca?`,h:tiene,b:[['action','Girar la ruleta',1]],stage:wheel(o.map(x=>ACTS[x][0]),o.map(x=>ACTS[x][2]))}}
+    case'act':{const o=Game.options(g);return{t:`${a}, ¿qué te toca?`,h:ult+tiene,b:[['action','Girar la ruleta',1]],stage:wheel(o.map(x=>ACTS[x][0]),o.map(x=>ACTS[x][2]))}}
     case'do':{
       const t=`${a}, ${ACTS[g.act][1]}`;
       if(g.act==='azar')return{t,h:tiene,b:[['azar','Girar la ruleta',1]],stage:wheel(Game.others(g).map(i=>g.players[i]))};
       if(g.act==='dos')return{t:'Dos personas al azar cambian',h:'Puede salir cualquiera que no esté congelado.',b:[['dos','¡Que salgan los nombres!',1]],stage:slots('?','?')};
       if(g.act==='libre')return g.mode==='pick'?{t:`${a}, ¿con quién cambias?`,h:tiene,b:[['back','Volver']],pick:pick('Cambiar')}:{t,h:`${tiene} Puede cambiarlo o quedarse así.`,b:[['pick','Cambiar con alguien',1],['stay','Quedarse así']],grid:1};
       if(g.act==='duelo')return g.sel.length?{t:`${a} contra ${q}`,h:`Piedra, papel o tijera. Si gana ${a}, se lleva ${Game.gift(g,g.hold[g.sel[0]])}.`,b:[['won',`Ganó ${a}`,1],['lost',`Ganó ${q}`],['unsel','Volver']],grid:1}:{t:`${a}, ¿a quién retas?`,h:'Si ganas a piedra, papel o tijera, cambian. Si pierdes, no pasa nada.',b:[],pick:pick('Retar')};
-      if(g.act==='revancha')return{t,h:tiene+' Puede recuperar:',b:Game.revs(g).map((x,i)=>['rev'+x,`${Game.gift(g,x)} (${x===g.active?'el primero que abrió':'el último que le robaron'})`,!i])};
+      if(g.act==='revancha')return{t,h:tiene+' Puede recuperar '+Game.revs(g).map(x=>`${Game.gift(g,x)} (${x===g.active?'el primero que abrió':'el último que le robaron'})`).join(' o ')+'.',b:Game.revs(g).map((x,i)=>['rev'+x,`${Game.gift(g,x)} (${x===g.active?'el primero que abrió':'el último que le robaron'})`,!i])};
       if(g.act==='hielo')return{t:`¡${a}, regalo congelado!`,h:'Nadie lo puede tocar hasta su próximo turno, o hasta el final si ya no le queda otro.',b:[['hielo','Congelar',1]],grid:1};
       if(g.act==='izq'||g.act==='der')return{t:`¡Todos a la ${g.act==='izq'?'izquierda':'derecha'}!`,h:`Cada quien pasa su regalo a la persona de ese lado.${g.frozen.some(Boolean)?' Los congelados se saltan.':''}`,b:[['pass','Pasar los regalos',1]],grid:1};
       if(g.act==='nada')return{t:'No pasa nada',h:tiene,b:[['stay','Seguir',1]],grid:1};
@@ -459,7 +478,7 @@ function view(g){
       if((mes||o.secs)&&!g.tm)b.push(['tm',mes?'Mostrar el mes':`Empezar ${o.secs} segundos`,1]);
       if(!mes||g.tm)b.push(['ok','Lo logró',!b.length],o.tries?['miss',g.tries===1?'Falló el último':`Falló (quedan ${g.tries})`]:['fail','No lo logró']);
       if(mes&&g.tm&&!g.ans)b.push(['ans','Ver respuesta']);
-      return{t:`${a}, ¡reto!`,h:'Si lo logra, roba el regalo que quiera.',b,stage:`<div id="card"><h2>${rt}</h2><p>${rh}</p>${g.reto==='traba'?`<p class="big" style="font-size:clamp(24px,3vw,52px);max-width:none">${TRABAS[g.traba]}</p>`:''}${g.tm?'<div id="clock" class="big" role="timer"></div>':''}</div>`};
+      return{t:`${a}, ¡reto!`,h:'Si lo logra, roba el regalo que quiera.',b,stage:`<div id="card"><h2>${rt}</h2><p>${rh}</p>${g.reto==='traba'?`<p class="big" style="font-size:clamp(24px,3vw,52px);max-width:none">${TRABAS[g.traba]}</p>`:''}${o.tries?`<p class="big" style="font-size:clamp(24px,3vw,52px)">${g.tries===1?'Queda 1 intento':`Quedan ${g.tries} intentos`}</p>`:''}${g.tm?'<div id="clock" class="big" role="timer"></div>':''}</div>`};
     }
     case'res':return{t:g.title,h:g.mark.length>1?'Pásense los regalos antes de seguir.':'',b:[['next',g.turn+1<g.players.length?'Siguiente turno':'Terminar la ronda',1]],grid:1};
     case'more':return{t:'¿Una ronda más?',h:`Ya jugaron ${g.rounds} rondas de caos.`,b:[['end','Terminar el juego',1],['more','Una más']],grid:1};
@@ -470,11 +489,11 @@ function board(){
   const g=S.game,v=view(g);
   $('tt').textContent=v.t;$('hint').textContent=v.h;
   $('last').textContent=['spin','deal','own','ownres','res','end','more'].includes(g.phase)||!g.log.length?'':'Antes: '+g.log.at(-1)+'.';
-  $('act').innerHTML=v.b.map(([k,t,go])=>`<button data-k="${k}" class="${go?'go':''}">${esc(t)}</button>`).join('');
+  const show=tv();$('act').innerHTML=show?'':v.b.map(([k,t,go])=>`<button data-k="${k}" class="${go?'go':''}">${esc(t)}</button>`).join('');
   $('stage').innerHTML=v.stage||'';$('grid').hidden=!v.grid&&!v.pick;
   $('grid').innerHTML=$('grid').hidden?'':g.players.map((p,k)=>{
-    const x=g.hold[k],ice=g.frozen[k],now=k===g.active,c=v.pick?.(k)??(ice?'Congelado':'');
-    return`<li class="${now?'now':ice?'ice':''}${g.mark.includes(k)?' new':''}"><div class="who big">${esc(p)}</div>${x===null?wrap:box(x,ice)}${x===null?'':`<button class="gift" data-name="${x}" aria-label="Corregir el nombre del regalo de ${esc(p)}">${esc(g.what[x]||'Regalo '+(x+1))}</button>`}${Array.isArray(c)?`<button class="rob${c[2]?' on':''}" data-p="${k}"${c.length>2?` aria-pressed="${c[2]}"`:''} aria-label="${c[0]}: ${esc(p)}">${c[0]}</button>`:`<p class="st">${c}</p>`}</li>`}).join('');
+    const x=g.hold[k],ice=g.frozen[k],now=k===g.active,c0=v.pick?.(k)??(ice?'Congelado':''),c=show&&Array.isArray(c0)?(c0[2]?'Es el que trajo':''):c0;
+    return`<li class="${now?'now':ice?'ice':''}${g.mark.includes(k)||g.sel.includes(k)?' new':''}"><div class="who big">${esc(p)}</div>${x===null?wrap:box(x,ice)}${x===null?'':show?`<div class="gift">${esc(g.what[x]||'Regalo '+(x+1))}</div>`:`<button class="gift" data-name="${x}" aria-label="Corregir el nombre del regalo de ${esc(p)}">${esc(g.what[x]||'Regalo '+(x+1))}</button>`}${Array.isArray(c)?`<button class="rob${c[2]?' on':''}" data-p="${k}"${c.length>2?` aria-pressed="${c[2]}"`:''} aria-label="${c[0]}: ${esc(p)}">${c[0]}</button>`:`<p class="st">${c}</p>`}</li>`}).join('');
   $('undo').disabled=!S.past.length;$('log').innerHTML=g.log.map(t=>`<li>${esc(t)}</li>`).join('');
   tick();
 }
@@ -545,8 +564,10 @@ $('start').onclick=()=>{
 $('undo').onclick=()=>{if(S.past.length&&!playing){S.game=JSON.parse(S.past.pop());S.game.mark=[];S.fx=null;commit()}};
 $('hist').onclick=()=>{const h=$('log').hidden=!$('log').hidden;$('hist').textContent=h?'Ver jugadas':'Ocultar jugadas';$('hist').setAttribute('aria-expanded',!h)};
 $('quit').onclick=()=>ask('¿Terminar esta partida?','Terminar',null,'Se borra en todos los aparatos conectados. La lista de jugadores se conserva.',()=>{S.game=null;S.past=[];S.fx=null;commit()});
-$('full').hidden=!document.fullscreenEnabled;
-$('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{$('full').hidden=true})};
+const full=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})};
+$('full').hidden=$('fulls').hidden=!document.fullscreenEnabled;$('full').onclick=$('fulls').onclick=full;
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&!e.metaKey&&!e.ctrlKey&&!e.target.closest?.('input')&&document.fullscreenEnabled)full()});
+$('here').onclick=$('here2').onclick=()=>control(true);$('tvb').onclick=()=>control(false);
 
 /* ---- Crear, unirse y volver ---- */
 const clean=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
