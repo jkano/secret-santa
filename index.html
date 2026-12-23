@@ -76,16 +76,16 @@ summary{min-height:44px;padding:.6rem 0;font-weight:800;cursor:pointer}
       <g fill="#8d0a20"><path d="M55 300l40-105 40 105zM500 270l34-92 34 92z"/><path d="M66 250l29-85 29 85zM508 232l26-74 26 74z"/></g>
       <path d="M0 350Q170 285 330 338T600 318V430H0Z" fill="#fff"/>
       <g fill="#f3c3c6"><ellipse cx="60" cy="382" rx="17" ry="6"/><ellipse cx="112" cy="366" rx="17" ry="6"/><ellipse cx="164" cy="384" rx="17" ry="6"/><ellipse cx="300" cy="392" rx="118" ry="13"/></g>
-      <g fill="none" stroke="#3a0610" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M258 318l-22 36-38-8M336 318l32 26-8 40h26"/><path d="M212 232l-36 24 6 34M400 216l38-20 20 18"/></g>
+      <g id="guy"><g fill="none" stroke="#3a0610" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M258 318l-22 36-38-8M336 318l32 26-8 40h26"/><path d="M212 232l-36 24 6 34M400 216l38-20 20 18"/></g>
       <g transform="rotate(7 305 230)">
         <path d="M212 170h186v150q0 10-10 10H222q-10 0-10-10z" fill="#17877e"/><path d="M345 170h53v150q0 10-10 10h-43z" fill="#0e6660"/>
         <path d="M288 170h34v160h-34z" fill="#ffd53d"/>
-        <rect x="200" y="138" width="210" height="42" rx="8" fill="#20a398"/><path d="M345 138h57q8 0 8 8v26q0 8-8 8h-57z" fill="#17877e"/><path d="M288 138h34v42h-34z" fill="#ffe27a"/>
-        <path d="M305 138C250 60 200 92 232 122q20 18 73 16zM305 138c55-78 105-46 73-16q-20 18-73 16z" fill="#ffd53d"/><path d="M305 138c-36-38-62-42-56-24q8 18 56 24zM305 138c36-38 62-42 56-24q-8 18-56 24z" fill="#d9a514"/><circle cx="305" cy="134" r="15" fill="#ffe27a"/>
+        <g class="lid"><rect x="200" y="138" width="210" height="42" rx="8" fill="#20a398"/><path d="M345 138h57q8 0 8 8v26q0 8-8 8h-57z" fill="#17877e"/><path d="M288 138h34v42h-34z" fill="#ffe27a"/>
+        <path d="M305 138C250 60 200 92 232 122q20 18 73 16zM305 138c55-78 105-46 73-16q-20 18-73 16z" fill="#ffd53d"/><path d="M305 138c-36-38-62-42-56-24q8 18 56 24zM305 138c36-38 62-42 56-24q-8 18-56 24z" fill="#d9a514"/><circle cx="305" cy="134" r="15" fill="#ffe27a"/></g>
         <path d="M212 206q48-14 93 4 45-18 93-4v36q-20 24-58 20-22-2-35-18-13 16-35 18-38 4-58-20z" fill="#3a0610"/>
         <ellipse cx="262" cy="232" rx="19" ry="15" fill="#fff"/><ellipse cx="350" cy="232" rx="19" ry="15" fill="#fff"/><circle cx="270" cy="233" r="8" fill="#3a0610"/><circle cx="358" cy="233" r="8" fill="#3a0610"/>
         <path d="M276 286q32 24 62-4" fill="none" stroke="#3a0610" stroke-width="8" stroke-linecap="round"/>
-      </g>
+      </g></g>
       <g fill="#fff"><circle cx="60" cy="60" r="6"/><circle cx="160" cy="120" r="5"/><circle cx="250" cy="35" r="6"/><circle cx="370" cy="60" r="5"/><circle cx="560" cy="45" r="6"/><circle cx="545" cy="150" r="4"/><circle cx="30" cy="170" r="5"/></g></g>
     </svg>
   </div>
@@ -156,9 +156,10 @@ dialog .row{justify-content:flex-end}
 .tv:not(.alone) #here{display:none}
 .tv #turn{margin-bottom:clamp(14px,2vw,34px)}
 .tv #wheel{width:min(100%,66vh,60rem)}
-.tv #grid{grid-template-columns:repeat(auto-fill,minmax(min(12rem,44%),1fr))}
-.tv #grid svg{height:clamp(5rem,14vh,9rem)}
-.tv.alone #play:not([hidden])~#lostp{display:flex;gap:1rem;align-items:center;position:fixed;z-index:3;right:16px;bottom:16px;background:#fff;color:var(--ink);border-radius:20px;padding:.8rem;max-width:26rem;box-shadow:0 6px 0 #3a061055}
+.tv #grid{grid-template-columns:repeat(var(--c),minmax(0,1fr))}
+.tv #grid svg{height:clamp(1.6rem,calc((100vh - 14rem)/var(--r) - 7.5rem),10rem);margin-top:.2rem}
+.tv #grid .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tv #grid>li{padding:.5rem}
+.tv.alone #play:not([hidden])~#lostp{display:flex;gap:1rem;align-items:center;position:fixed;z-index:3;left:16px;bottom:16px;background:#fff;color:var(--ink);border-radius:20px;padding:.8rem;max-width:26rem;box-shadow:0 6px 0 #3a061055}
 #lostp .qr{width:8rem;flex:none}#lostp p{margin:0 0 .4rem}#lostp .big{font-size:1.4rem}
 #net{min-height:34px;font-weight:800;position:fixed;right:12px;top:10px;z-index:3;margin:0;background:var(--deep);border-radius:99px;padding:.15rem .8rem;font-size:max(13px,.75rem)}
 #load{display:grid;place-items:center;min-height:90vh;padding:24px;text-align:center;font-size:1.6rem}#load button{font-size:1.1rem}
@@ -169,14 +170,44 @@ dialog .row{justify-content:flex-end}
   #act button{flex:1 1 9rem;min-height:58px;font-size:1.1rem;padding:.4rem .6rem}
   #wheel{width:min(100%,44vh)}
 }
+#side h2{font-size:1.4rem;margin:0 0 .5rem}
+#side ol{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:clamp(.8rem,calc(29.5vh/var(--n)),1.35rem)}
+#side li{display:grid;grid-template-columns:1.7em minmax(0,1fr) minmax(0,1.15fr);gap:.5em;align-items:center;background:#fff;color:var(--ink);border-radius:.6em;padding:.32em .6em;line-height:1.2;font-weight:800}
+#side li>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#side .on1{grid-template-columns:1.7em minmax(0,1fr)}
+#side .nn{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+#side i{font-style:normal;opacity:.7}
+#side b{justify-self:end;max-width:100%;background:#fff09a;border-radius:2px 2px .5em 2px;padding:.12em .5em}
+#side small{justify-self:end;font-size:.85em}
+#side .past{background:#f6c9cd}
+#side .ice{background:#bfe8ff}#side .fl{height:1.1em;width:1.1em;margin-right:.35em;vertical-align:-.2em;stroke:#0b5c86}
+#side .now.ice{background:linear-gradient(90deg,var(--sun) 45%,#bfe8ff)}
+#side .now{background:var(--sun);outline:.2em solid #fff}
+#side .void{background:var(--deep);color:#fff}
+#box{position:relative;display:grid;place-items:center;min-height:min(58vh,34rem)}
+#box svg{width:min(70%,48vh);height:auto;overflow:visible}
+#slip{position:absolute;z-index:4;left:50%;top:38%;background:#fff;color:var(--ink);border:.35rem solid var(--sun);border-radius:.5rem;padding:.5rem 1.4rem;font-size:clamp(28px,4.4vw,80px);white-space:nowrap;opacity:0;transform:translate(-50%,-50%)}
+.busy.draw #act{visibility:visible}
+.busy.tv.draw #act{display:none}
+@media(min-width:900px){
+  #turn{text-align:center;padding-top:1.5rem}#turn h1{font-size:clamp(32px,3.8vw,76px)}
+  #turn p{margin-inline:auto}#act{justify-content:center}
+  #mid.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(20px,3vw,60px);align-items:center}
+  #mid.two #slots .big{font-size:clamp(22px,3vw,54px)}
+}
+@media(max-width:899px){#side{margin-top:18px}}
+.tv #last{display:none}
+.tv #play{padding-bottom:0}
+.tv #grid.few{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,2vw,36px)}
+.tv #grid.few>li{flex:0 1 19rem;padding:1.2rem}
+.tv #grid.few svg{height:clamp(7rem,26vh,17rem)}.tv #grid.few .who{font-size:2rem}.tv #grid.few .gift{font-size:1.6rem}
 </style>
 <button id="net" aria-live="polite" hidden></button>
 <div id="load" hidden><div><p class="big" id="lt"></p><button id="lback">Volver al inicio</button></div></div>
 <main id="play" hidden>
   <section id="turn" aria-live="polite"><h1 id="tt"></h1><p id="hint"></p><p id="last"></p></section>
   <div id="act"></div>
-  <div id="stage"></div>
-  <ul id="grid"></ul>
+  <div id="mid"><div><div id="stage"></div><ul id="grid"></ul></div><aside id="side" hidden></aside></div>
   <div id="foot"><button id="undo">Deshacer</button><button id="full">Pantalla completa</button><button id="hist" aria-expanded="false">Ver jugadas</button><button id="quit">Terminar partida</button><button id="tvb">Usar solo como pantalla</button></div>
   <ol id="log" hidden></ol>
 </main>
@@ -191,7 +222,7 @@ dialog .row{justify-content:flex-end}
 <script src="lib/qrcode.js"></script>
 <script id="logic">
 // Reglas del juego, sin tocar la pantalla. Personas por índice; cada regalo lleva el índice de quien lo abrió.
-// Fases: spin → deal · own → ownres · openspin → open · cspin → act → do → res · more → end
+// Fases: spin → deal · own → ownres · openspin → open · sorteo → act → do → res · more → end
 const ACTS={ // texto en la ruleta, título, peso
   azar:['Al azar','cambias con alguien al azar',14],
   libre:['Tú decides','tú decides',14],
@@ -243,20 +274,22 @@ const Game={
   name(g){
     const fx=this.fxNames(g,this.waiting(g),g.order[g.turn]);
     g.active=g.order[g.turn];g.mark=[];
-    if(g.phase==='cspin')g.frozen[g.active]=false; // el bloqueo dura hasta su próximo turno
-    g.phase={spin:'deal',openspin:'open',cspin:'act'}[g.phase];
+    g.phase={spin:'deal',openspin:'open'}[g.phase];
     return fx;
   },
+  // Caos: se sacan todos los nombres de la caja y quedan en ese orden toda la ronda.
+  draw(g){this.begin(g);return{draw:1,labels:g.order.map(i=>g.players[i])}},
+  begin(g){g.active=g.order[g.turn];g.frozen[g.active]=false;g.phase='act'}, // el bloqueo dura hasta su próximo turno
   start(g,phase){g.phase=phase;g.turn=0;g.active=-1;g.order=this.mix(g,g.order)},
   // Pasa a la siguiente persona, o a la siguiente etapa si ya pasaron todos.
   next(g){
     const from=g.phase;g.turn++;g.active=-1;g.mode='';g.sel=[];g.mark=[];
-    if(g.turn<g.players.length){g.phase={deal:'spin',open:'openspin',res:'cspin'}[from];if(g.turn===g.players.length-1)this.name(g);return} // si solo falta una persona, pasa directo
+    if(g.turn<g.players.length){if(from==='res')return this.begin(g);g.phase={deal:'spin',open:'openspin'}[from];if(g.turn===g.players.length-1)this.name(g);return} // si solo falta una persona, pasa directo
     if(from==='deal'){g.phase='own';g.own=[]}
-    else if(from==='open'||g.round<g.rounds){g.round++;g.passed=false;this.start(g,'cspin')}
+    else if(from==='open'||g.round<g.rounds){g.round++;g.passed=false;this.start(g,'sorteo')}
     else g.phase='more';
   },
-  more(g){g.rounds++;g.round++;g.passed=false;this.start(g,'cspin')},
+  more(g){g.rounds++;g.round++;g.passed=false;this.start(g,'sorteo')},
   // Quienes tienen el regalo que trajeron: uno → cambia con alguien al azar; varios → en círculo entre ellos.
   settle(g){
     if(!g.own.length){this.start(g,'openspin');return}
@@ -382,13 +415,14 @@ function receive(d){
 }
 // Los cambios de otro aparato entran por aquí; al llegar a la partida no se repite la última animación.
 function adopt(o,first){
-  S={...S,...o};if(first){seen=S.fx?.id;if(S.game?.tm)clocks[S.game.tm]=-1e9}
+  S={...S,...o};fix(S.game);if(first){seen=S.fx?.id;if(S.game?.tm)clocks[S.game.tm]=-1e9}
   local();draw();
 }
 const local=()=>{try{const s=JSON.stringify(S);localStorage.setItem('santa:'+room,s);localStorage.setItem('santa:lista',JSON.stringify({names:S.names,acts:S.acts,retos:S.retos}));localStorage.setItem('santa:ultima',room)}catch{}};
 const stored=k=>{try{return JSON.parse(localStorage.getItem('santa:'+k))}catch{return null}};
 const commit=()=>{S.rev++;S.by=me;local();push();draw()};
 const pack=()=>JSON.stringify(S.game);
+const fix=g=>{if(g?.phase==='cspin')g.turn?Game.begin(g):g.phase='sorteo';return g}; // partidas empezadas con la versión anterior
 // Jugada: se puede deshacer. f puede devolver una animación, que se ve en los dos aparatos.
 function act(f){
   if(playing)return;
@@ -412,7 +446,34 @@ const slots=(a,b,s='')=>`<div id="slots"><div class="big ${s}">${esc(a)}</div><p
 
 let playing=false,seen=null;const clocks={};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// Saca los nombres uno a uno (unos 3 segundos cada uno) y los lleva a la tabla.
+async function drawNames(fx){
+  playing=true;seen=fx.id;const c=document.body.classList;c.add('busy','draw');
+  $('setup').hidden=true;$('play').hidden=false;$('grid').hidden=true;
+  $('tt').textContent='¿En qué orden van?';$('hint').textContent=$('last').textContent='';
+  $('act').innerHTML='<button data-k="skip">Saltar la animación</button>';
+  $('stage').innerHTML='<div id="box"></div>';puppet();$('mid').className='two';$('side').hidden=false;
+  $('side').innerHTML=`<h2>Orden de la ronda</h2><ol style="--n:${fx.labels.length}">${fx.labels.map((_,k)=>`<li class="void on1"><i>${k+1}</i><span></span></li>`).join('')}</ol>`;
+  const rows=$('side').querySelectorAll('li'),slip=$('slip'),svg=$('box').firstChild,lid=svg.querySelector('.lid'),out=()=>S.skip===fx.id;
+  const pause=async ms=>{for(let t=0;t<ms&&!out();t+=100)await wait(100)};
+  for(const[k,n]of fx.labels.entries()){
+    if(!still()&&!out()){
+      slip.textContent=n;
+      const a=slip.getBoundingClientRect(),b=rows[k].getBoundingClientRect(),dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2,at=(x,y,z)=>`translate(-50%,-50%) translate(${x}px,${y}px) scale(${z})`,up=-svg.clientHeight*.3;
+      svg.animate([0,-4,4,-4,4,0].map(d=>({transform:`rotate(${d}deg)`})),{duration:500});
+      lid.animate([{transform:'none'},{transform:'translate(26px,-58px) rotate(13deg)',offset:.2},{transform:'translate(26px,-58px) rotate(13deg)',offset:.75},{transform:'none'}],{duration:2000,delay:400,easing:'ease-in-out'});
+      slip.animate([{transform:at(0,0,.2),opacity:0},{transform:at(0,0,.35),opacity:1,offset:.08},{transform:at(0,up,1),opacity:1,offset:.3,easing:'linear'},{transform:at(0,up,1),opacity:1,offset:.72,easing:'ease-in'},{transform:at(dx,dy,.35),opacity:1}],{duration:2200,delay:500,easing:'ease-out'});
+      await pause(2700);
+    }else if(!out())await pause(400);
+    rows[k].className='on1';rows[k].children[1].textContent=n;
+    if(!still())await pause(300);
+  }
+  for(const x of[slip,svg,lid])x.getAnimations().forEach(a=>a.cancel());
+  $('tt').textContent=`¡Empieza ${fx.labels[0]}!`;$('act').innerHTML='';rows[0].className='on1 now';await wait(1800);
+  playing=false;c.remove('busy','draw');draw();
+}
 async function play(fx){
+  if(fx.draw)return drawNames(fx);
   playing=true;seen=fx.id;document.body.classList.add('busy');
   $('setup').hidden=true;$('play').hidden=false;$('grid').hidden=true;
   $('tt').textContent=fx.slots?'¿Quién cambia con quién?':'Girando…';$('hint').textContent=$('last').textContent='';
@@ -461,8 +522,8 @@ function view(g){
     case'ownres':return{t:'Cambien sus regalos',h:'Todavía sin abrir.',b:[['opening','Listo, a abrir',1]],stage:`<div id="card"><ul id="steps">${g.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`};
     case'openspin':return{t:g.turn?'¿Quién abre ahora?':'¡A abrir los regalos!',h:`${f} por abrir.`,b:girar,stage:names()};
     case'open':return{t:`${a}, ¡abre tu regalo!`,h:ult+'Pasa al frente y muéstralo.',b:[['open','Escribir qué le tocó',1]],grid:1};
-    case'cspin':return{t:g.turn?'¿A quién le toca?':g.round===1?'¡Empieza el caos!':`¡Ronda ${g.round}!`,h:`Ronda ${g.round} de ${g.rounds}. ${f}.`,b:girar,stage:names()};
-    case'act':{const o=Game.options(g);return{t:`${a}, ¿qué te toca?`,h:ult+tiene,b:[['action','Girar la ruleta',1]],stage:wheel(o.map(x=>ACTS[x][0]),o.map(x=>ACTS[x][2]))}}
+    case'sorteo':return{t:g.round===1?'¡Empieza el caos!':`¡Ronda ${g.round}!`,h:'Vamos a sacar los nombres de la caja. Ese será el orden de la ronda.',b:[['draw','Sacar los nombres',1]],stage:'<div id="box"></div>'};
+    case'act':{const o=Game.options(g);return{t:`${a}, ¿qué te toca?`,h:`Ronda ${g.round} de ${g.rounds}. ${ult}`,b:[['action','Girar la ruleta',1]],stage:wheel(o.map(x=>ACTS[x][0]),o.map(x=>ACTS[x][2]))}}
     case'do':{
       const t=`${a}, ${ACTS[g.act][1]}`;
       if(g.act==='azar')return{t,h:tiene,b:[['azar','Girar la ruleta',1]],stage:wheel(Game.others(g).map(i=>g.players[i]))};
@@ -480,18 +541,45 @@ function view(g){
       if(mes&&g.tm&&!g.ans)b.push(['ans','Ver respuesta']);
       return{t:`${a}, ¡reto!`,h:'Si lo logra, roba el regalo que quiera.',b,stage:`<div id="card"><h2>${rt}</h2><p>${rh}</p>${g.reto==='traba'?`<p class="big" style="font-size:clamp(24px,3vw,52px);max-width:none">${TRABAS[g.traba]}</p>`:''}${o.tries?`<p class="big" style="font-size:clamp(24px,3vw,52px)">${g.tries===1?'Queda 1 intento':`Quedan ${g.tries} intentos`}</p>`:''}${g.tm?'<div id="clock" class="big" role="timer"></div>':''}</div>`};
     }
-    case'res':return{t:g.title,h:g.mark.length>1?'Pásense los regalos antes de seguir.':'',b:[['next',g.turn+1<g.players.length?'Siguiente turno':'Terminar la ronda',1]],grid:1};
+    case'res':return{t:g.title,h:g.mark.length>1?'Pásense los regalos antes de seguir.':'',b:[['next',g.turn+1<g.players.length?`Siguiente: ${g.players[g.order[g.turn+1]]}`:'Terminar la ronda',1]],grid:1};
     case'more':return{t:'¿Una ronda más?',h:`Ya jugaron ${g.rounds} rondas de caos.`,b:[['end','Terminar el juego',1],['more','Una más']],grid:1};
     default:return{t:'¡Regalos definitivos!',h:'Cada quien se queda con lo que tiene.',b:[['again','Jugar otra vez',1]],grid:1};
   }
+}
+// Tabla de la derecha: orden, regalo, bloqueos y de quién es el turno.
+function table(g){
+  const row=(cls,n,name,right)=>`<li class="${cls}">${n?`<i>${n}</i>`:''}<span>${/ice/.test(cls)?flake:''}${esc(name)}</span>${right}</li>`,gift=i=>`<b>${esc(g.what[g.hold[i]]||'Regalo '+(g.hold[i]+1))}</b>`;
+  let h='',rows=null;
+  const flake='<svg class="fl" viewBox="0 0 24 24" role="img" aria-label="Congelado" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 3 3-3M9 20.5l3-3 3 3"/></svg>';
+  if(['spin','deal'].includes(g.phase)){
+    h='Regalos';rows=g.players.map((p,i)=>{const k=g.order.indexOf(i),now=i===g.active;return row('nn '+(now?'now':k<g.turn?'':'void'),0,p,`<small>${now?'Su turno':k<g.turn?'Ya tiene regalo':'Falta'}</small>`)});
+  }else if(['openspin','open'].includes(g.phase)){
+    h='Regalos';rows=g.players.map((p,i)=>row('nn '+(i===g.active?'now':g.hold[i]===null?'void':''),0,p,g.hold[i]===null?`<small>${i===g.active?'Abriendo…':'Sin abrir'}</small>`:gift(i)));
+  }else if(g.phase==='sorteo'){h=`Orden de la ronda ${g.round}`;rows=g.players.map((_,k)=>row('void',k+1,'',''))}
+  else if(['act','do','res'].includes(g.phase)){
+    h=`Ronda ${g.round} de ${g.rounds}`;rows=g.order.map((i,k)=>row((k<g.turn?'past ':'')+(k===g.turn?'now ':'')+(g.frozen[i]?'ice':''),k+1,g.players[i],gift(i)));
+  }
+  return rows&&`<h2>${h}</h2><ol style="--n:${rows.length}">${rows.join('')}</ol>`;
+}
+const puppet=()=>{const b=$('box');if(b){b.innerHTML='<svg viewBox="160 50 300 330" aria-hidden="true"></svg><div id="slip" class="big"></div>';const c=$('guy').cloneNode(true);c.removeAttribute('id');b.firstChild.append(c)}};
+// En la pantalla grande, durante el caos, a la izquierda solo salen las personas de esa jugada.
+function focus(g){
+  if(!tv()||!['do','res'].includes(g.phase)||g.phase==='do'&&['izq','der'].includes(g.act))return null;
+  if(g.phase==='res')return g.mark.length?g.mark:[g.active];
+  return[g.active,...g.sel,...(g.act==='revancha'?Game.revs(g).map(x=>g.hold.indexOf(x)):[])];
 }
 function board(){
   const g=S.game,v=view(g);
   $('tt').textContent=v.t;$('hint').textContent=v.h;
   $('last').textContent=['spin','deal','own','ownres','res','end','more'].includes(g.phase)||!g.log.length?'':'Antes: '+g.log.at(-1)+'.';
   const show=tv();$('act').innerHTML=show?'':v.b.map(([k,t,go])=>`<button data-k="${k}" class="${go?'go':''}">${esc(t)}</button>`).join('');
-  $('stage').innerHTML=v.stage||'';$('grid').hidden=!v.grid&&!v.pick;
+  $('stage').innerHTML=v.stage||'';puppet();
+  const only=focus(g),side=table(g);$('grid').hidden=!v.grid&&!v.pick&&!(only&&!v.stage);$('grid').className=only&&only.length<4?'few':'';
+  // En la pantalla grande no hay scroll: las columnas se ajustan para que quepan todos.
+  const N=only?only.length:g.players.length,C=Math.ceil(N/(side||N>14?3:2));$('grid').style.setProperty('--c',C);$('grid').style.setProperty('--r',Math.ceil(N/C));
+  $('side').hidden=!side||!$('grid').hidden&&!show;$('side').innerHTML=side||'';$('mid').className=$('side').hidden?'':'two';
   $('grid').innerHTML=$('grid').hidden?'':g.players.map((p,k)=>{
+    if(only&&!only.includes(k))return'';
     const x=g.hold[k],ice=g.frozen[k],now=k===g.active,c0=v.pick?.(k)??(ice?'Congelado':''),c=show&&Array.isArray(c0)?(c0[2]?'Es el que trajo':''):c0;
     return`<li class="${now?'now':ice?'ice':''}${g.mark.includes(k)||g.sel.includes(k)?' new':''}"><div class="who big">${esc(p)}</div>${x===null?wrap:box(x,ice)}${x===null?'':show?`<div class="gift">${esc(g.what[x]||'Regalo '+(x+1))}</div>`:`<button class="gift" data-name="${x}" aria-label="Corregir el nombre del regalo de ${esc(p)}">${esc(g.what[x]||'Regalo '+(x+1))}</button>`}${Array.isArray(c)?`<button class="rob${c[2]?' on':''}" data-p="${k}"${c.length>2?` aria-pressed="${c[2]}"`:''} aria-label="${c[0]}: ${esc(p)}">${c[0]}</button>`:`<p class="st">${c}</p>`}</li>`}).join('');
   $('undo').disabled=!S.past.length;$('log').innerHTML=g.log.map(t=>`<li>${esc(t)}</li>`).join('');
@@ -511,7 +599,7 @@ setInterval(tick,200);
 
 /* ---- Botones ---- */
 const DO={
-  name:()=>act(g=>Game.name(g)),action:()=>act(g=>Game.action(g)),next:()=>act(g=>Game.next(g)),settle:()=>act(g=>Game.settle(g)),
+  draw:()=>act(g=>Game.draw(g)),  name:()=>act(g=>Game.name(g)),action:()=>act(g=>Game.action(g)),next:()=>act(g=>Game.next(g)),settle:()=>act(g=>Game.settle(g)),
   opening:()=>act(g=>Game.start(g,'openspin')),azar:()=>act(g=>Game.azar(g)),dos:()=>act(g=>Game.dos(g)),stay:()=>act(g=>Game.stay(g)),hielo:()=>act(g=>Game.hielo(g)),
   pass:()=>act(g=>Game.pass(g,g.act==='izq'?1:-1)),won:()=>act(g=>Game.duelo(g,g.sel[0],true)),lost:()=>act(g=>Game.duelo(g,g.sel[0],false)),
   miss:()=>act(g=>Game.miss(g)),fail:()=>act(g=>Game.fail(g)),ok:()=>act(g=>{g.mode='pick'}),more:()=>act(g=>Game.more(g)),end:()=>act(g=>{g.phase='end'}),
@@ -520,7 +608,7 @@ const DO={
   open(){const p=S.game.active;ask(`¿Qué le tocó a ${S.game.players[p]}?`,'Listo','','',v=>{if(S.game?.phase==='open'&&S.game.active===p)act(g=>Game.open(g,v))})}
 };
 $('act').onclick=e=>{
-  const k=e.target.closest('button')?.dataset.k;if(!k||playing)return;
+  const k=e.target.closest('button')?.dataset.k;if(k==='skip'){$('act').innerHTML='';S.skip=S.fx?.id;return commit()}if(!k||playing)return;
   k.startsWith('rev')?act(g=>Game.revancha(g,+k.slice(3))):DO[k]();
 };
 $('grid').onclick=e=>{
@@ -561,7 +649,7 @@ $('start').onclick=()=>{
   const e=S.names.length<4?'Se necesitan al menos 4 jugadores.':!S.acts.length?'Deja al menos una acción en la ruleta.':'';
   $('err').textContent=e;if(!e)begin();
 };
-$('undo').onclick=()=>{if(S.past.length&&!playing){S.game=JSON.parse(S.past.pop());S.game.mark=[];S.fx=null;commit()}};
+$('undo').onclick=()=>{if(S.past.length&&!playing){S.game=fix(JSON.parse(S.past.pop()));S.game.mark=[];S.fx=null;commit()}};
 $('hist').onclick=()=>{const h=$('log').hidden=!$('log').hidden;$('hist').textContent=h?'Ver jugadas':'Ocultar jugadas';$('hist').setAttribute('aria-expanded',!h)};
 $('quit').onclick=()=>ask('¿Terminar esta partida?','Terminar',null,'Se borra en todos los aparatos conectados. La lista de jugadores se conserva.',()=>{S.game=null;S.past=[];S.fx=null;commit()});
 const full=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})};
