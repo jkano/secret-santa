@@ -128,7 +128,7 @@ summary{min-height:44px;padding:.6rem 0;font-weight:800;cursor:pointer}
 #card h2{font-size:clamp(28px,3.4vw,60px)}
 #clock{font-size:clamp(48px,9vw,150px);margin-top:.6rem;color:var(--red);font-variant-numeric:tabular-nums}
 #steps{list-style:none;margin:0;padding:0;font-size:1.4rem;font-weight:800}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(10.5rem,44%),1fr));gap:clamp(8px,.9vw,18px);list-style:none;margin:0;padding:0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(10.5rem,44%),1fr));gap:clamp(14px,1.5vw,30px);list-style:none;margin:0;padding:0}
 #grid>li{display:flex;flex-direction:column;background:#fff;color:var(--ink);border-radius:18px;padding:.7rem;text-align:center}
 #grid>li.ice{background:#cdeeff}
 #grid>li.now{background:var(--sun)}
@@ -154,10 +154,9 @@ dialog .row{justify-content:flex-end}
 .tv #names li{padding:.45rem .9rem;font-size:1.15rem}
 .tv #share .qr{width:min(14rem,34vh)}.tv #code{font-size:clamp(3rem,5vw,6rem)}
 .tv:not(.alone) #here{display:none}
-.tv #turn{margin-bottom:clamp(14px,2vw,34px)}
-.tv #wheel{width:min(100%,66vh,60rem)}
+.tv #wheel{width:min(100%,64vh,60rem)}
 .tv #grid{grid-template-columns:repeat(var(--c),minmax(0,1fr))}
-.tv #grid svg{height:clamp(2.2rem,calc((100vh - 11rem)/var(--r) - 7rem),10rem);margin-top:.2rem}
+.tv #grid svg{height:clamp(2.2rem,calc((100vh - 12rem)/var(--r) - 7.1rem),10rem);margin-top:.2rem}
 .tv #grid .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tv #grid>li{padding:.5rem}
 .tv.alone #play:not([hidden])~#lostp{display:flex;gap:1rem;align-items:center;position:fixed;z-index:3;left:16px;bottom:16px;background:#fff;color:var(--ink);border-radius:20px;padding:.8rem;max-width:26rem;box-shadow:0 6px 0 #3a061055}
 #lostp .qr{width:8rem;flex:none}#lostp p{margin:0 0 .4rem}#lostp .big{font-size:1.4rem}
@@ -165,13 +164,15 @@ dialog .row{justify-content:flex-end}
 #load{display:grid;place-items:center;min-height:90vh;padding:24px;text-align:center;font-size:1.6rem}#load button{font-size:1.1rem}
 @media(max-width:640px){
   #play{padding-top:44px;padding-bottom:190px}
-  #act{position:fixed;z-index:2;left:0;right:0;bottom:0;margin:0;padding:12px 16px 18px;gap:8px;background:var(--deep)}
+  #net{position:absolute!important}#hint{min-height:1.5em}
+  #mid{margin-top:14px}
+  #act{position:fixed;z-index:4;left:0;right:0;bottom:0;margin:0;padding:12px 16px 18px;gap:8px;background:var(--deep)}
   #act:empty{display:none}
   #act button{flex:1 1 9rem;min-height:58px;font-size:1.1rem;padding:.4rem .6rem}
   #wheel{width:min(100%,44vh)}
 }
 #side h2{font-size:1.4rem;margin:0 0 .5rem}
-#side ol{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:clamp(.8rem,calc(29.5vh/var(--n)),1.35rem)}
+#side ol{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:clamp(.8rem,calc(29.5vh/var(--n)),1.35rem)}
 #side li{display:grid;grid-template-columns:1.7em minmax(0,1fr) minmax(0,1.15fr);gap:.5em;align-items:center;background:#fff;color:var(--ink);border-radius:.6em;padding:.32em .6em;line-height:1.2;font-weight:800}
 #side li>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #side .on1{grid-template-columns:1.7em minmax(0,1fr)}
@@ -182,7 +183,8 @@ dialog .row{justify-content:flex-end}
 #side .past{background:#f6c9cd}
 #side .ice{background:#bfe8ff}#side .fl{height:1.1em;width:1.1em;margin-right:.35em;vertical-align:-.2em;stroke:#0b5c86}
 #side .now.ice{background:linear-gradient(90deg,var(--sun) 45%,#bfe8ff)}
-#side .now{background:var(--sun);outline:.2em solid #fff}
+#side .now{position:relative;overflow:visible;background:var(--sun);outline:.2em solid var(--ink)}
+#side .now::before{content:"";position:absolute;right:calc(100% + .35em);top:50%;translate:0 -50%;border:.45em solid transparent;border-left:.65em solid var(--sun);border-right:0}
 #side .void{background:var(--deep);color:#fff}
 #box{position:relative;display:grid;place-items:center;min-height:min(58vh,34rem)}
 #box svg{width:min(70%,48vh);height:auto;overflow:visible}
@@ -190,14 +192,23 @@ dialog .row{justify-content:flex-end}
 .busy.draw #act{visibility:visible}
 .busy.tv.draw #act{display:none}
 @media(min-width:900px){
-  #turn{text-align:center;padding-top:1.5rem}#turn h1{font-size:clamp(32px,3.8vw,76px)}
-  #turn p{margin-inline:auto}#act{justify-content:center}
-  #mid.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(20px,3vw,60px);align-items:center}
+  /* El título y el subtítulo siempre ocupan el mismo alto, así nada se mueve entre pantallas. */
+  #play{--h:clamp(32px,3.8vw,76px)}
+  #turn{text-align:center;padding-top:1.4rem;margin-bottom:1.2rem!important}
+  #turn h1{font-size:var(--h);height:calc(var(--h)*1.25);display:grid;place-items:center;white-space:nowrap}
+  #turn.long h1{font-size:calc(var(--h)*.78)}#turn.xlong h1{font-size:calc(var(--h)*.6)}
+  #turn p{margin:0 auto;max-width:none}#hint{min-height:1.5em;line-height:1.5}#last{display:none}
+  #act{justify-content:center;min-height:70px;margin-top:0}
+  #mid{min-height:calc(100vh - var(--h)*1.25 - 6.2rem - clamp(32px,4.8vw,88px));display:grid;align-items:center}
+  #mid.two{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(36px,4.5vw,90px)}
+  #mid>#side{align-self:start}
+  #mid #wheel,#mid #slots,#mid #card{margin-block:0}#mid #wheel{margin-top:1rem}
   #mid.two #slots .big{font-size:clamp(22px,3vw,54px)}
 }
 @media(max-width:899px){#side{margin-top:18px}}
+body.tv:has(#play:not([hidden])){height:100vh;overflow:hidden}
 .tv #last{display:none}
-#turn.long h1{font-size:clamp(28px,2.9vw,58px)}
+
 .g{position:relative;z-index:2;display:flex;flex-direction:column}
 .icebox{position:absolute;inset:4% 14% 6%;border-radius:1rem;background:linear-gradient(135deg,#fffb 0 12%,#7fd0f599 12% 60%,#fff8 60% 68%,#7fd0f599 68%);border:3px solid #fff}
 .bit{position:absolute;left:50%;top:45%;z-index:3;pointer-events:none}.bit .fl{width:34px;height:34px;margin:-17px;stroke:#0b7fb8;display:block}
@@ -208,9 +219,9 @@ dialog .row{justify-content:flex-end}
 #grid svg{overflow:visible}
 .tv #grid .st:empty{display:none}
 .tv #play{padding-bottom:0}
-.tv #grid.few{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,2vw,36px)}
-.tv #grid.few>li{flex:0 1 19rem;padding:1.2rem}
-.tv #grid.few svg{height:clamp(7rem,26vh,17rem)}.tv #grid.few .who{font-size:2rem}.tv #grid.few .gift{font-size:1.6rem}
+.tv #grid.few{display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(28px,3.6vw,72px)}
+.tv #grid.few>li{flex:0 1 17rem;padding:1.2rem}
+.tv #grid.few svg{height:clamp(7rem,26vh,17rem)}.tv #grid.few .who{font-size:2rem}.tv #grid.few .gift{font-size:clamp(1rem,1.65vw,1.8rem);padding-inline:.6rem}
 </style>
 <button id="net" aria-live="polite" hidden></button>
 <div id="ver"></div>
@@ -233,7 +244,7 @@ dialog .row{justify-content:flex-end}
 <script src="lib/qrcode.js"></script>
 <script id="logic">
 // Reglas del juego, sin tocar la pantalla. Personas por índice; cada regalo lleva el índice de quien lo abrió.
-// Fases: spin → deal · own → ownres · openspin → open → opened · sorteo → act → do → res · more → end
+// Fases: spin → deal · own → ownres · open → opened · sorteo → act → do → res · more → end
 const ACTS={ // texto en la ruleta, título, peso
   azar:['Al azar','cambias con alguien al azar',14],
   libre:['Tú decides','tú decides',14],
@@ -285,17 +296,20 @@ const Game={
   name(g){
     const fx=this.fxNames(g,this.waiting(g),g.order[g.turn]);
     g.active=g.order[g.turn];g.mark=[];
-    g.phase={spin:'deal',openspin:'open'}[g.phase];
+    g.phase='deal';
     return fx;
   },
   // Caos: se sacan todos los nombres de la caja y quedan en ese orden toda la ronda.
   draw(g){this.begin(g);return{draw:1,labels:g.order.map(i=>g.players[i])}},
   begin(g){g.active=g.order[g.turn];g.frozen[g.active]=false;g.phase='act'}, // el bloqueo dura hasta su próximo turno
+  // Se abre en el mismo orden en que se tomaron los regalos.
+  opening(g){g.turn=0;this.unwrap(g)},
+  unwrap(g){g.active=g.order[g.turn];g.phase='open'},
   start(g,phase){g.phase=phase;g.turn=0;g.active=-1;g.order=this.mix(g,g.order)},
   // Pasa a la siguiente persona, o a la siguiente etapa si ya pasaron todos.
   next(g){
     const from=g.phase;g.turn++;g.active=-1;g.mode='';g.sel=[];g.mark=[];
-    if(g.turn<g.players.length){if(from==='res')return this.begin(g);g.phase={deal:'spin',opened:'openspin'}[from];if(g.turn===g.players.length-1)this.name(g);return} // si solo falta una persona, pasa directo
+    if(g.turn<g.players.length){if(from==='res')return this.begin(g);if(from==='opened')return this.unwrap(g);g.phase='spin';if(g.turn===g.players.length-1)this.name(g);return} // si solo falta una persona, pasa directo
     if(from==='deal'){g.phase='own';g.own=[]}
     else if(from==='opened'||g.round<g.rounds){g.round++;g.passed=false;this.start(g,'sorteo')}
     else g.phase='more';
@@ -303,7 +317,7 @@ const Game={
   more(g){g.rounds++;g.round++;g.passed=false;this.start(g,'sorteo')},
   // Quienes tienen el regalo que trajeron: uno → cambia con alguien al azar; varios → en círculo entre ellos.
   settle(g){
-    if(!g.own.length){this.start(g,'openspin');return}
+    if(!g.own.length){this.opening(g);return}
     g.phase='ownres';
     if(g.own.length===1){
       const a=g.own[0],o=this.all(g).filter(i=>i!==a),b=o[this.rnd(g,o.length)];
@@ -329,7 +343,7 @@ const Game={
   swap(g,a,b){[g.hold[a],g.hold[b]]=[g.hold[b],g.hold[a]]},
   azar(g){
     const o=this.others(g),q=o[this.rnd(g,o.length)],p=g.active,then=this.moving(g,[p,q]);this.swap(g,p,q);
-    this.done(g,[p,q],`${g.players[p]} cambia con ${g.players[q]}`);return{...this.fxNames(g,o,q),then};
+    this.done(g,[p,q],`${g.players[p]} cambia con ${g.players[q]}`);const f=this.free(g);return{slots:[f.indexOf(p),f.indexOf(q)],fixed:1,labels:f.map(i=>g.players[i]),then};
   },
   dos(g){
     const f=this.free(g),[a,b]=this.mix(g,f),then=this.moving(g,[a,b]);this.swap(g,a,b);
@@ -370,7 +384,7 @@ const CFG=window.SANTA_CONFIG||{},LETRAS='BCDFGHJKMNPQRSTVWXYZ23456789';
 const secret=k=>{if(/^sb_secret_/.test(k))return true;try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'}catch{return false}};
 const cfgBad=!CFG.url||!CFG.key?'Falta poner la URL y la clave pública de Supabase en config.js. Mientras tanto, puedes jugar en un solo aparato.'
   :secret(CFG.key)?'La clave de config.js es secreta. Bórrala, cámbiala en Supabase y usa la pública.':'';
-const APP='1.0.0'; // súbela en cada publicación: se ve en la esquina y los aparatos la comparan
+const APP='1.1.0'; // súbela en cada publicación: se ve en la esquina y los aparatos la comparan
 const VER=APP.split('.').reduce((a,n)=>a*1000+ +n,0);$('ver').textContent='v'+APP;
 let synced=false,old=false;
 let room='',client=null,ch=null,joined=false,connecting=false,lost=0,ready=false,dirty=false,writing=false,born=0;
@@ -444,7 +458,7 @@ const local=()=>{try{const s=JSON.stringify(S);localStorage.setItem('santa:'+roo
 const stored=k=>{try{return JSON.parse(localStorage.getItem('santa:'+k))}catch{return null}};
 const commit=()=>{S.rev++;S.by=me;local();push();draw()};
 const pack=()=>JSON.stringify(S.game);
-const fix=g=>{if(g?.phase==='cspin')g.turn?Game.begin(g):g.phase='sorteo';return g}; // partidas empezadas con la versión anterior
+const fix=g=>{if(g?.phase==='openspin')Game.unwrap(g);if(g?.phase==='cspin')g.turn?Game.begin(g):g.phase='sorteo';return g}; // partidas empezadas con la versión anterior
 // Jugada: se puede deshacer. f puede devolver una animación, que se ve en los dos aparatos.
 function act(f){
   if(playing)return;
@@ -465,9 +479,9 @@ function wheel(labels,w=labels.map(()=>1)){
     const q=360*w[i]/sum,f0=a;a+=q;const[f,t]=WC[i===n-1&&n%4===1&&n>1?1:i%4],sh=s.length>16?s.slice(0,15)+'…':s;
     return`${n===1?`<circle cx="200" cy="200" r="196" fill="${f}"/>`:`<path d="M200 200L${pt(f0)}A196 196 0 ${q>180?1:0} 1 ${pt(a)}Z" fill="${f}" stroke="#3a0610" stroke-width="3"/>`}<text transform="translate(200 200) rotate(${f0+q/2}) translate(0 -114) rotate(-90)" text-anchor="middle" dominant-baseline="central" fill="${t}" style="font-size:${n>14||sh.length>12||q<20?16:n>8?19:22}px">${esc(sh)}</text>`}).join('')}<circle cx="200" cy="200" r="30" fill="#c4122f" stroke="#3a0610" stroke-width="6"/></svg></div>`;
 }
-const slots=(a,b,s='')=>`<div id="slots"><div class="big ${s}">${esc(a)}</div><p>intercambia con</p><div class="big ${s}">${esc(b)}</div></div>`;
+const slots=(a,b,s='',l=s)=>`<div id="slots"><div class="big ${l}">${esc(a)}</div><p>intercambia con</p><div class="big ${s}">${esc(b)}</div></div>`;
 
-const head=t=>{$('tt').textContent=t;$('turn').className=t.length>36?'long':''};
+const head=t=>{$('tt').textContent=t;$('turn').className=t.length>50?'xlong':t.length>36?'long':''};
 let playing=false,seen=null;const clocks={};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // Saca los nombres uno a uno (unos 3 segundos cada uno) y los lleva a la tabla.
@@ -556,13 +570,13 @@ async function openGift(f){
 }
 async function spin(fx){
   $('grid').hidden=true;
-  head(fx.slots?'¿Quién cambia con quién?':'Girando…');$('hint').textContent=$('last').textContent='';
+  head(fx.fixed?`¿Con quién cambia ${fx.labels[fx.slots[0]]}?`:fx.slots?'¿Quién cambia con quién?':'Girando…');$('hint').textContent=$('last').textContent='';
   if(fx.slots){
-    const L=fx.labels,[a,b]=fx.slots;$('stage').innerHTML=slots(L[0],L[1]);const[x,y]=$('slots').querySelectorAll('.big');
-    let i=0,j=1;
-    if(!still())for(let t=0;t<4200;){
+    const L=fx.labels,[a,b]=fx.slots;$('stage').innerHTML=slots(fx.fixed?L[a]:L[0],L[1],'',fx.fixed?'stop':'');const[x,y]=$('slots').querySelectorAll('.big');
+    let i=fx.fixed?a:0,j=1;
+    if(!still())for(let t=0;t<(fx.fixed?3200:4200);){
       const d=60+t/18;await wait(d);t+=d;
-      if(t<2600)i=(i+1)%L.length;else{i=a;x.classList.add('stop')}
+      if(fx.fixed);else if(t<2600)i=(i+1)%L.length;else{i=a;x.classList.add('stop')}
       do j=(j+1)%L.length;while(j===i); // nunca la misma persona en ambos cuadros
       x.textContent=L[i];y.textContent=L[j];
     }
@@ -597,21 +611,20 @@ function view(g){
   switch(g.phase){
     case'spin':return{t:g.turn?'¿Quién sigue?':'¿Quién empieza?',h:`Reparto a ciegas. ${f}.`,b:girar,stage:names()};
     case'deal':return{t:`${a}, toma un regalo`,h:g.turn?ult+'Te lo quedas sin abrir, o lo cambias por el de otra persona.':'Eres la primera persona, así que te lo quedas sin abrir.',b:[['next','Listo, siguiente',1]],stage:`<div id="card">${wrap.replace('<svg','<svg style="height:min(34vh,20rem);max-width:100%"')}</div>`};
-    case'own':return{t:'¿Alguien tiene el regalo que trajo?',h:(tv()?'Digan quién, antes de abrir. ':'Marca a esas personas antes de abrir. ')+'Una sola cambia con alguien al azar; si son varias, cambian entre ellas.',b:[['settle',!g.own.length?'Nadie, a abrir':g.own.length===1?'Girar para buscarle cambio':`Cambiar entre los ${g.own.length}`,1]],pick:k=>[g.own.includes(k)?'Sí, lo trajo':'Es el que trajo',k,g.own.includes(k)]};
+    case'own':return{t:'¿Alguien tiene el regalo que trajo?',h:tv()?'Digan quién antes de abrir, y les buscamos otro.':'Marca a esas personas antes de abrir. Una sola cambia con alguien al azar; si son varias, cambian entre ellas.',b:[['settle',!g.own.length?'Nadie, a abrir':g.own.length===1?'Girar para buscarle cambio':`Cambiar entre los ${g.own.length}`,1]],pick:k=>[g.own.includes(k)?'Sí, lo trajo':'Es el que trajo',k,g.own.includes(k)]};
     case'ownres':return{t:'Cambien sus regalos',h:'Todavía sin abrir.',b:[['opening','Listo, a abrir',1]],stage:`<div id="card"><ul id="steps">${g.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`};
-    case'openspin':return{t:g.turn?'¿Quién abre ahora?':'¡A abrir los regalos!',h:`${f} por abrir.`,b:girar,stage:names()};
     case'open':return{t:`${a}, ¡abre tu regalo!`,h:ult+'Pasa al frente y muéstralo.',b:[['open','Escribir qué le tocó',1]],grid:1};
-    case'opened':return{t:g.title,h:'',b:[['next',g.turn+1<g.players.length?'Siguiente persona':'Listo, ¡al caos!',1]],grid:1};
+    case'opened':return{t:g.title,h:'',b:[['next',g.turn+1<g.players.length?`Siguiente: ${g.players[g.order[g.turn+1]]}`:'Listo, ¡al caos!',1]],grid:1};
     case'sorteo':return{t:g.round===1?'¡Empieza el caos!':`¡Ronda ${g.round}!`,h:'Vamos a sacar los nombres de la caja. Ese será el orden de la ronda.',b:[['draw','Sacar los nombres',1]],stage:'<div id="box"></div>'};
     case'act':{const o=Game.options(g);return{t:`${a}, ¿qué te toca?`,h:`Ronda ${g.round} de ${g.rounds}. ${ult}`,b:[['action','Girar la ruleta',1]],stage:wheel(o.map(x=>ACTS[x][0]),o.map(x=>ACTS[x][2]))}}
     case'do':{
       const t=`${a}, ${ACTS[g.act][1]}`;
-      if(g.act==='azar')return{t,h:tiene,b:[['azar','Girar la ruleta',1]],stage:wheel(Game.others(g).map(i=>g.players[i]))};
+      if(g.act==='azar')return{t,h:tiene,b:[['azar','¡Que salga el nombre!',1]],stage:slots(a,'?','','stop')};
       if(g.act==='dos')return{t:'Dos personas al azar cambian',h:'Puede salir cualquiera que no esté congelado.',b:[['dos','¡Que salgan los nombres!',1]],stage:slots('?','?')};
       if(g.act==='libre')return g.mode==='pick'?{t:`${a}, ¿con quién cambias?`,h:tiene,b:[['back','Volver']],pick:pick('Cambiar')}:{t,h:`${tiene} Puede cambiarlo o quedarse así.`,b:[['pick','Cambiar con alguien',1],['stay','Quedarse así']],grid:1};
       if(g.act==='duelo')return g.sel.length?{t:`${a} contra ${q}`,h:`Piedra, papel o tijera. Si gana ${a}, se lleva ${Game.gift(g,g.hold[g.sel[0]])}.`,b:[['won',`Ganó ${a}`,1],['lost',`Ganó ${q}`],['unsel','Volver']],grid:1}:{t:`${a}, ¿a quién retas?`,h:'Si ganas a piedra, papel o tijera, cambian. Si pierdes, no pasa nada.',b:[],pick:pick('Retar')};
       if(g.act==='revancha')return{t,h:tiene+' Puede recuperar '+Game.revs(g).map(x=>`${Game.gift(g,x)} (${x===g.active?'el primero que abrió':'el último que le robaron'})`).join(' o ')+'.',b:Game.revs(g).map((x,i)=>['rev'+x,`${Game.gift(g,x)} (${x===g.active?'el primero que abrió':'el último que le robaron'})`,!i])};
-      if(g.act==='hielo')return{t:`¡${a}, regalo congelado!`,h:'Nadie lo puede tocar hasta su próximo turno, o hasta el final si ya no le queda otro.',b:[['hielo','Congelar',1]],grid:1};
+      if(g.act==='hielo')return{t:`¡${a}, regalo congelado!`,h:'Nadie lo puede tocar hasta su próximo turno.',b:[['hielo','Congelar',1]],grid:1};
       if(g.act==='izq'||g.act==='der')return{t:`¡Todos a la ${g.act==='izq'?'izquierda':'derecha'}!`,h:`Cada quien pasa su regalo a la persona de ese lado.${g.frozen.some(Boolean)?' Los congelados se saltan.':''}`,b:[['pass','Pasar los regalos',1]],grid:1};
       if(g.act==='nada')return{t:'No pasa nada',h:tiene,b:[['stay','Seguir',1]],grid:1};
       if(g.mode==='pick')return{t:`¡Lo logró! ¿A quién le roba ${a}?`,h:'El regalo robado queda congelado hasta su próximo turno.',b:[],pick:pick('Robar')};
@@ -631,9 +644,11 @@ function table(g){
   const row=(cls,n,name,right)=>`<li class="${cls}">${n?`<i>${n}</i>`:''}<span>${/ice/.test(cls)?FLAKE:''}${esc(name)}</span>${right}</li>`,gift=i=>`<b>${esc(g.what[g.hold[i]]||'Regalo '+(g.hold[i]+1))}</b>`;
   let h='',rows=null;
   if(['spin','deal'].includes(g.phase)){
-    h='Regalos';rows=g.players.map((p,i)=>{const k=g.order.indexOf(i),now=i===g.active;return row('nn '+(now?'now':k<g.turn?'':'void'),0,p,`<small>${now?'Su turno':k<g.turn?'Ya tiene regalo':'Falta'}</small>`)});
-  }else if(['openspin','open','opened'].includes(g.phase)){
-    h='Regalos';rows=g.players.map((p,i)=>row('nn '+(i===g.active?'now':g.hold[i]===null?'void':''),0,p,g.hold[i]===null?`<small>${i===g.active?'Abriendo…':'Sin abrir'}</small>`:gift(i)));
+    // Arriba, quienes ya salieron, en orden; abajo, quienes faltan, sin revelar el orden.
+    const n=g.turn+(g.phase==='deal'?1:0),out=g.order.slice(0,n),left=g.players.map((_,i)=>i).filter(i=>!out.includes(i));
+    h='Orden';rows=[...out.map((i,k)=>row(i===g.active?'now':'',k+1,g.players[i],`<small>${i===g.active?'Su turno':'Ya tiene regalo'}</small>`)),...left.map(i=>row('void',' ',g.players[i],'<small>Falta</small>'))];
+  }else if(['open','opened'].includes(g.phase)){
+    h='Regalos';rows=g.order.map((i,k)=>row(i===g.active?'now':g.hold[i]===null?'void':'',k+1,g.players[i],g.hold[i]===null?`<small>${i===g.active?'Abriendo…':'Sin abrir'}</small>`:gift(i)));
   }else if(g.phase==='sorteo'){h=`Orden de la ronda ${g.round}`;rows=g.players.map((_,k)=>row('void',k+1,'',''))}
   else if(['act','do','res'].includes(g.phase)){
     h=`Ronda ${g.round} de ${g.rounds}`;rows=g.order.map((i,k)=>row((k<g.turn?'past ':'')+(k===g.turn?'now ':'')+(g.frozen[i]?'ice':''),k+1,g.players[i],gift(i)));
@@ -644,8 +659,8 @@ const puppet=()=>{const b=$('box');if(b){b.innerHTML='<svg viewBox="160 50 300 3
 // En la pantalla grande, durante el caos, a la izquierda solo salen las personas de esa jugada.
 function focus(g){
   if(['open','opened'].includes(g.phase))return[g.active];
-  if(!tv()||!['do','res'].includes(g.phase)||g.phase==='do'&&['izq','der'].includes(g.act))return null;
-  if(g.phase==='res')return g.mark.length?g.mark:[g.active];
+  if(!tv()&&g.phase!=='res'||!['do','res'].includes(g.phase)||g.phase==='do'&&['izq','der'].includes(g.act))return null;
+  if(g.phase==='res')return['izq','der'].includes(g.act)?null:g.mark.length?g.mark:[g.active];
   return[g.active,...g.sel,...(g.act==='revancha'?Game.revs(g).map(x=>g.hold.indexOf(x)):[])];
 }
 function card(k,x,{ice,now,on,edit,foot='<p class="st"></p>'}){
@@ -661,11 +676,10 @@ function board(){
   const only=focus(g),side=table(g);$('grid').hidden=!v.grid&&!v.pick&&!(only&&!v.stage);$('grid').className=only&&only.length<4?'few':'';
   // En la pantalla grande no hay scroll: las columnas se ajustan para que quepan todos.
   const N=only?only.length:g.players.length,C=Math.ceil(N/(side&&N>8||N>14?3:2));$('grid').style.setProperty('--c',C);$('grid').style.setProperty('--r',Math.ceil(N/C));
-  $('side').hidden=!side||!$('grid').hidden&&!show;$('side').innerHTML=side||'';$('mid').className=$('side').hidden?'':'two';
-  $('grid').innerHTML=$('grid').hidden?'':g.players.map((p,k)=>{
-    if(only&&!only.includes(k))return'';
+  $('side').hidden=!side||!$('grid').hidden&&!show&&!only;$('side').innerHTML=side||'';$('mid').className=$('side').hidden?'':'two';
+  $('grid').innerHTML=$('grid').hidden?'':(only||g.players.map((_,i)=>i)).map(k=>{
     const ice=g.frozen[k],now=k===g.active,c0=v.pick?.(k)??(ice?'Congelado':''),c=show&&Array.isArray(c0)?(c0[2]?'Es el que trajo':''):c0;
-    return card(k,g.hold[k],{ice,now,edit:!show,on:g.mark.includes(k)||g.sel.includes(k),foot:Array.isArray(c)?`<button class="rob${c[2]?' on':''}" data-p="${k}"${c.length>2?` aria-pressed="${c[2]}"`:''} aria-label="${c[0]}: ${esc(g.players[k])}">${c[0]}</button>`:`<p class="st">${c}</p>`})}).join('');
+    return card(k,g.hold[k],{ice,now,edit:!show,on:g.mark.length<4&&g.mark.includes(k)||g.sel.includes(k),foot:Array.isArray(c)?`<button class="rob${c[2]?' on':''}" data-p="${k}"${c.length>2?` aria-pressed="${c[2]}"`:''} aria-label="${c[0]}: ${esc(g.players[k])}">${c[0]}</button>`:`<p class="st">${c}</p>`})}).join('');
   $('undo').disabled=!S.past.length;$('log').innerHTML=g.log.map(t=>`<li>${esc(t)}</li>`).join('');
   tick();
   // Al abrir un regalo, el teléfono pide el nombre de una vez.
@@ -689,7 +703,7 @@ setInterval(tick,200);
 /* ---- Botones ---- */
 const DO={
   draw:()=>act(g=>Game.draw(g)),  name:()=>act(g=>Game.name(g)),action:()=>act(g=>Game.action(g)),next:()=>act(g=>Game.next(g)),settle:()=>act(g=>Game.settle(g)),
-  opening:()=>act(g=>Game.start(g,'openspin')),azar:()=>act(g=>Game.azar(g)),dos:()=>act(g=>Game.dos(g)),stay:()=>act(g=>Game.stay(g)),hielo:()=>act(g=>Game.hielo(g)),
+  opening:()=>act(g=>Game.opening(g)),azar:()=>act(g=>Game.azar(g)),dos:()=>act(g=>Game.dos(g)),stay:()=>act(g=>Game.stay(g)),hielo:()=>act(g=>Game.hielo(g)),
   pass:()=>act(g=>Game.pass(g,g.act==='izq'?1:-1)),won:()=>act(g=>Game.duelo(g,g.sel[0],true)),lost:()=>act(g=>Game.duelo(g,g.sel[0],false)),
   miss:()=>act(g=>Game.miss(g)),fail:()=>act(g=>Game.fail(g)),ok:()=>act(g=>{g.mode='pick'}),more:()=>act(g=>Game.more(g)),end:()=>act(g=>{g.phase='end'}),
   pick:()=>step(g=>{g.mode='pick'}),back:()=>step(g=>{g.mode=''}),unsel:()=>step(g=>{g.sel=[]}),ans:()=>step(g=>{g.ans=true}),tm:()=>step(g=>{g.tm=me+S.rev}),
