@@ -204,8 +204,10 @@ dialog .row{justify-content:flex-end}
   #act{justify-content:center;min-height:70px;margin-top:0}
   #mid{min-height:calc(100vh - var(--h)*1.25 - 6.2rem - clamp(32px,4.8vw,88px));display:grid;align-items:center}
   #mid.two{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(36px,4.5vw,170px)}
+  body:not(.tv) #mid{min-height:calc(100vh - var(--h)*1.25 - 13rem - clamp(32px,4.8vw,88px))}
   #mid>#side{align-self:start}
-  #mid #wheel,#mid #slots,#mid #card{margin-block:0}#mid #wheel{margin-top:1rem}
+  #mid.two #grid.few,#mid.two #slots,#mid.two #card{margin-bottom:12vh}
+  #mid #wheel,#mid #slots,#mid #card{margin-top:0}#mid #wheel{margin-bottom:0}#mid #wheel{margin-top:1rem}
   #mid.two #slots .big{font-size:clamp(22px,3vw,130px)}
 }
 @media(max-width:899px){#side{margin-top:18px}}
@@ -285,7 +287,7 @@ const Game={
     const n=names.map(()=>null),g={v:4,seed,players:names,acts,retos,deck:[],phase:'spin',turn:0,active:-1,round:0,rounds:2,passed:false,hold:n,last:[...n],frozen:names.map(()=>false),what:{},own:[],mode:'',sel:[],log:[],mark:[],title:''};
     g.order=this.mix(g,this.all(g));return g;
   },
-  gift(g,x){return g.what[x]||'el regalo de '+g.players[x]},
+  gift(g,x){return g.what[x]||'el Regalo '+(x+1)},
   waiting(g){return g.order.slice(g.turn).sort((a,b)=>a-b)},
   free(g){return this.all(g).filter(i=>!g.frozen[i])},
   others(g){return this.free(g).filter(i=>i!==g.active)},
@@ -397,7 +399,7 @@ const CFG=window.SANTA_CONFIG||{},LETRAS='BCDFGHJKMNPQRSTVWXYZ23456789';
 const secret=k=>{if(/^sb_secret_/.test(k))return true;try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'}catch{return false}};
 const cfgBad=!CFG.url||!CFG.key?'Falta poner la URL y la clave pública de Supabase en config.js. Mientras tanto, puedes jugar en un solo aparato.'
   :secret(CFG.key)?'La clave de config.js es secreta. Bórrala, cámbiala en Supabase y usa la pública.':'';
-const APP='1.2.4'; // súbela en cada publicación: se ve en la esquina y los aparatos la comparan
+const APP='1.2.5'; // súbela en cada publicación: se ve en la esquina y los aparatos la comparan
 const VER=APP.split('.').reduce((a,n)=>a*1000+ +n,0);$('ver').textContent='v'+APP;
 let synced=false,old=false;
 let room='',client=null,ch=null,joined=false,connecting=false,lost=0,ready=false,dirty=false,writing=false,born=0;
@@ -502,8 +504,8 @@ function act(f){
 const step=f=>{if(!playing){f(S.game);S.fx=null;commit()}};
 
 /* ---- Dibujo ---- */
-const cols=[['#17877e','#0e6660','#ffd53d'],['#2f5fd0','#2045a0','#ffb3c1'],['#f08a24','#c4660c','#fff'],['#7a3fb0','#592a86','#ffd53d'],['#e0457b','#b32b5c','#fff'],['#3f9b46','#2b7232','#ff9d9d'],['#38a9d6','#1f82aa','#fff']];
-const box=(i,ice)=>{const[a,b,r]=cols[i%7];return`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M24 46h72v44q0 5-5 5H29q-5 0-5-5z" fill="${a}"/><path d="M76 46h20v44q0 5-5 5H76z" fill="${b}"/><path d="M53 48h14v47H53z" fill="${r}" stroke="${b}"/><g class="lid"><rect x="18" y="32" width="84" height="18" rx="4" fill="${a}"/><path d="M18 46h84v4H18z" fill="${b}"/><path d="M53 32h14v18H53z" fill="${r}" stroke="${b}"/><path d="M60 32C38 2 18 12 30 25q8 8 30 7zM60 32C82 2 102 12 90 25q-8 8-30 7z" fill="${r}" stroke="${b}"/></g>${ice?'<rect x="10" y="4" width="100" height="94" rx="12" fill="#7fd0f5" opacity=".6"/><path d="M22 40V20q0-6 6-6h18M24 52v6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':''}</svg>`};
+const cols=[['#17877e','#0e6660','#ffd53d'],['#2f5fd0','#2045a0','#ffb3c1'],['#f08a24','#c4660c','#fff'],['#7a3fb0','#592a86','#ffd53d'],['#e0457b','#b32b5c','#fff'],['#3f9b46','#2b7232','#ff9d9d'],['#38a9d6','#1f82aa','#fff'],['#b5272d','#861a20','#8fe3c0'],['#5b4636','#3f2f23','#ffb347'],['#e8c21c','#b99505','#c4122f'],['#4b5a6b','#323e4b','#7fe0f0'],['#b9e05a','#8bb12f','#7a3fb0']];
+const box=(i,ice)=>{const[a,b,r]=cols[i%12];return`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M24 46h72v44q0 5-5 5H29q-5 0-5-5z" fill="${a}"/><path d="M76 46h20v44q0 5-5 5H76z" fill="${b}"/><path d="M53 48h14v47H53z" fill="${r}" stroke="${b}"/><g class="lid"><rect x="18" y="32" width="84" height="18" rx="4" fill="${a}"/><path d="M18 46h84v4H18z" fill="${b}"/><path d="M53 32h14v18H53z" fill="${r}" stroke="${b}"/><path d="M60 32C38 2 18 12 30 25q8 8 30 7zM60 32C82 2 102 12 90 25q-8 8-30 7z" fill="${r}" stroke="${b}"/></g>${ice?'<rect x="10" y="4" width="100" height="94" rx="12" fill="#7fd0f5" opacity=".6"/><path d="M22 40V20q0-6 6-6h18M24 52v6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':''}</svg>`};
 const wrap='<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M24 46h72v44q0 5-5 5H29q-5 0-5-5z" fill="#c4122f"/><g fill="#ffd53d" stroke="#8d0a20" stroke-width="1.5"><path d="M53 48h14v47H53z"/><g class="lid"><rect x="18" y="32" width="84" height="18" rx="4" fill="#8d0a20"/><path d="M53 32h14v18H53z"/><path d="M60 32C38 2 18 12 30 25q8 8 30 7zM60 32C82 2 102 12 90 25q-8 8-30 7z"/></g></g></svg>';
 const FLAKE='<svg class="fl" viewBox="0 0 24 24" role="img" aria-label="Congelado" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 3 3-3M9 20.5l3-3 3 3"/></svg>';
 const WC=[['#fff','#3a0610'],['#17877e','#fff'],['#ffd53d','#3a0610'],['#8d0a20','#fff']];
@@ -556,7 +558,8 @@ function lineup(ids,hold,ice){
   $('stage').innerHTML='';$('hint').textContent=g.note||'';$('last').textContent='';head(g.title);
   G.hidden=false;G.className=ids.length<4?'few':'';G.style.setProperty('--c',C);G.style.setProperty('--r',Math.ceil(ids.length/C));
   G.innerHTML=ids.map(p=>card(p,hold[p],{ice:ice(p),now:p===g.active})).join('');
-  if(!tv())$('side').hidden=true;$('mid').className=$('side').hidden?'':'two';
+  if(phone)$('side').hidden=true;
+  else if($('side').hidden&&Array.isArray(hold)){$('side').innerHTML=table({...g,hold,frozen:g.players.map((_,p)=>!!ice(p))})||'';$('side').hidden=!$('side').innerHTML}$('mid').className=$('side').hidden?'':'two';
   return[...G.children];
 }
 const unit=e=>{const b=(e.querySelector('svg')||e).getBoundingClientRect();return Math.max(.4,b.height/190)};
