@@ -220,6 +220,22 @@ body.tv:has(#play:not([hidden])){height:100vh;overflow:hidden}
 .phone #share{display:none}.phone #setup{padding-top:56px}
 #snd{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:5;background:var(--sun);color:var(--ink)}.phone #snd{display:none}
 .sw{justify-content:flex-start;margin:.4rem 0}.tv .sw{display:none}
+#pass{--rh:clamp(38px,calc(56vh/var(--n)),7.4vh);max-width:86%;margin:auto;font-size:calc(var(--rh)*.4)}
+#pass .hd{display:flex;justify-content:space-between;padding:0 1.2em .3em;font-family:"Lilita One",Nunito,sans-serif}
+#pass ul{list-style:none;margin:0;padding:0;display:grid;gap:calc(var(--rh)*.15)}
+#pass li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr);gap:.8em;align-items:center;height:var(--rh);background:#fff;color:var(--ink);border-radius:calc(var(--rh)*.27);padding:0 1.2em}
+#pass b{font:400 1.35em/1.15 "Lilita One",Nunito,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pass .to{text-align:right;color:var(--red);opacity:0}#pass .did .to{opacity:1}
+.tr{position:relative;height:100%}
+.tr i{position:absolute;left:0;right:.7em;top:50%;border-top:.2em dotted #e9b9bf;translate:0 -50%}
+.tr i::after{content:"";position:absolute;right:-.7em;top:50%;translate:0 calc(-50% - .1em);border:.5em solid transparent;border-left:.75em solid #e9b9bf;border-right:0}
+.gg{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:.35em;max-width:calc(100% - 1.8em);background:#fff09a;border-radius:.4em;padding:.12em .7em .12em .4em}
+.gg svg{height:1.75em;width:2.1em;flex:none}.gg em{font-style:normal;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pass .did .gg{left:auto;right:1.8em}#pass .did i,#pass .did i::after{border-top-color:var(--red)}#pass .did i::after{border-color:transparent;border-left-color:var(--red)}
+#pass .cur{background:var(--sun);box-shadow:inset 0 0 0 .18em var(--ink)}#pass .cur .gg{background:#fff}#pass .cur .to{color:var(--ink)}
+#pass .cur i{border-top-color:var(--ink)}#pass .cur i::after{border-left-color:var(--ink)}
+#pass .ice{display:flex;gap:.6em;background:#bfe8ff;font-weight:700}#pass .ice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pass .fl{height:1.4em;width:1.4em;flex:none;stroke:#0b5c86}
+@media(max-width:640px){#pass{--rh:44px;max-width:none;font-size:14px}#pass li{padding:0 .8em;gap:.5em}#pass b{white-space:normal;font-size:1.15em;line-height:1.05;max-height:2.1em}.gg svg{display:none}#pass .did .gg{right:1.2em}.gg{max-width:calc(100% - 1.2em);padding:.2em .5em}}
 #ver{position:fixed;right:8px;bottom:3px;z-index:5;font-size:max(11px,.55rem);line-height:1.2;opacity:.8;pointer-events:none}
 #run{position:fixed;left:0;top:0;z-index:6;pointer-events:none}#run svg{display:block;width:100%;height:auto;overflow:visible}
 #grid svg{overflow:visible}
@@ -380,8 +396,8 @@ const Game={
   stay(g){this.done(g,[],`${g.players[g.active]} se queda con ${this.gift(g,g.hold[g.active])}`);return{snd:'soft'}},
   // Se pasa en el orden de la tabla de la ronda (d=1: al siguiente; d=-1: al anterior), sin importar los asientos.
   pass(g,d){
-    const f=g.order.filter(i=>!g.frozen[i]),h=[...g.hold],fx=this.moving(g,[...g.order]);f.forEach((p,k)=>g.hold[f[(k+d+f.length)%f.length]]=h[p]);g.passed=true;
-    this.done(g,f,`Todos le dan su regalo al ${d>0?'siguiente':'anterior'}`);return fx;
+    const f=g.order.filter(i=>!g.frozen[i]),h=[...g.hold],fx={pass:d};f.forEach((p,k)=>g.hold[f[(k+d+f.length)%f.length]]=h[p]);g.passed=true;
+    this.done(g,f,`¡Todos le dan su regalo al ${d>0?'siguiente':'anterior'}!`,`Todos le dieron su regalo al ${d>0?'siguiente':'anterior'}`);return fx;
   }
 };
 </script>
@@ -397,7 +413,7 @@ const CFG=window.SANTA_CONFIG||{},LETRAS='BCDFGHJKMNPQRSTVWXYZ23456789';
 const secret=k=>{if(/^sb_secret_/.test(k))return true;try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'}catch{return false}};
 const cfgBad=!CFG.url||!CFG.key?'Falta poner la URL y la clave pública de Supabase en config.js. Mientras tanto, puedes jugar en un solo aparato.'
   :secret(CFG.key)?'La clave de config.js es secreta. Bórrala, cámbiala en Supabase y usa la pública.':'';
-const APP='1.3.0'; // súbela en cada publicación: se ve en la esquina y los aparatos la comparan
+const APP='1.4.0'; // súbela en cada publicación: se ve en la esquina y los aparatos la comparan
 const VER=APP.split('.').reduce((a,n)=>a*1000+ +n,0);$('ver').textContent='v'+APP;
 let synced=false,old=false;
 let room='',client=null,ch=null,joined=false,connecting=false,lost=0,ready=false,dirty=false,writing=false,born=0;
@@ -547,7 +563,7 @@ async function drawNames(fx){
 async function play(fx){
   playing=true;seen=fx.id;const c=document.body.classList;c.add('busy');
   $('setup').hidden=true;$('play').hidden=false;
-  try{for(let f=fx;f;f=f.then)await(f.snd?async f=>{snd(f.snd)}:f.draw?drawNames:f.hold?moveGifts:'freeze'in f?freezeGift:'open'in f?openGift:spin)(f)}catch(e){console.error(e)}
+  try{for(let f=fx;f;f=f.then)await(f.snd?async f=>{snd(f.snd)}:f.draw?drawNames:'pass'in f?passGifts:f.hold?moveGifts:'freeze'in f?freezeGift:'open'in f?openGift:spin)(f)}catch(e){console.error(e)}
   playing=false;c.remove('busy','draw');draw();
 }
 // Pone en pantalla solo a estas personas, con los regalos indicados.
@@ -585,6 +601,22 @@ async function moveGifts(f){
     return e.animate([{transform:'none'},{transform:`translate(${x/2}px,${y/2+up}px) scale(1.12) rotate(${i%2?-10:10}deg)`},{transform:`translate(${x}px,${y}px)`}],{duration:1300,easing:'ease-in-out',fill:'forwards'}).finished;
   }));
   run?.remove();await wait(500);
+}
+// Fila por fila: el regalo cruza la flecha y aparece quién lo recibe.
+async function passGifts(){
+  const g=S.game;$('grid').hidden=$('side').hidden=true;$('mid').className='';head(g.title);$('hint').textContent='En el orden de la ronda.';$('last').textContent='';
+  $('stage').innerHTML=passList(g,1);const rows=[...$('pass').querySelectorAll('li:not(.ice)')];
+  if(still())return;
+  for(const e of rows)e.className='';await wait(500);
+  const T=rows.length>8?430:520;
+  for(const[k,e]of rows.entries()){
+    const c=e.querySelector('.gg'),a=c.getBoundingClientRect().left;e.className='cur did';const dx=a-c.getBoundingClientRect().left;
+    if(phone)e.scrollIntoView({block:'nearest'});
+    snd('pluck',k);c.animate([{transform:`translate(${dx}px,-50%)`},{transform:'translate(0,-50%)'}],{duration:T*.75,easing:'ease-in-out'});
+    e.querySelector('.to').animate([{opacity:0,transform:'scale(.4)'},{opacity:0,transform:'scale(.4)',offset:.6},{opacity:1,transform:'scale(1.18)',offset:.85},{opacity:1,transform:'none'}],{duration:T});
+    await wait(T);e.className='did';
+  }
+  snd('ding');await wait(500);
 }
 const bits=(host,n,make)=>{for(let i=0;i<n;i++){const e=document.createElement('div');e.className='bit';make(e,i);host.append(e)}};
 async function freezeGift(f){
@@ -650,6 +682,14 @@ function setup(){
 }
 
 // Lo que se ve en cada momento: t título, h explicación, b botones [clave, texto, principal], stage, pick(k) botón o texto de cada tarjeta
+const isPass=g=>['do','res'].includes(g.phase)&&['izq','der'].includes(g.act);
+// Lista de quién le da a quién. done: ya se pasaron, así que el regalo se busca en quien lo recibió.
+function passList(g,done){
+  const f=g.order.filter(i=>!g.frozen[i]),d=g.act==='izq'?1:-1,name=x=>esc(g.what[x]||'Regalo '+(x+1));
+  return`<div id="pass" style="--n:${g.order.length}"><div class="hd"><span>Entrega</span><span>Recibe</span></div><ul>${f.map((p,k)=>{
+    const q=f[(k+d+f.length)%f.length],x=g.hold[done?q:p];
+    return`<li class="${done?'did':''}"><b>${esc(g.players[p])}</b><div class="tr"><i></i><span class="gg">${box(x)}<em>${name(x)}</em></span></div><b class="to">${esc(g.players[q])}</b></li>`}).join('')}${g.order.filter(i=>g.frozen[i]).map(i=>`<li class="ice">${FLAKE}<b>${esc(g.players[i])}</b><span>se queda con ${name(g.hold[i])}</span></li>`).join('')}</ul></div>`;
+}
 function view(g){
   const a=g.players[g.active],n=g.players.length-g.turn,f=n===1?'Falta 1 persona':`Faltan ${n} personas`,tiene=g.active>=0&&g.hold[g.active]!==null?`${a} tiene ${Game.gift(g,g.hold[g.active])}.`:'';
   const ult=g.turn===g.players.length-1?'Es la última persona. ':'',names=()=>wheel(Game.waiting(g).map(i=>g.players[i])),girar=[['name','Girar la ruleta',1]],q=g.players[g.sel[0]];
@@ -671,7 +711,7 @@ function view(g){
       if(g.act==='duelo')return g.sel.length?{t:`${a} contra ${q}`,h:`Piedra, papel o tijera. Si gana ${a}, se lleva ${Game.gift(g,g.hold[g.sel[0]])}.`,b:[['won',`Ganó ${a}`,1],['lost',`Ganó ${q}`],['unsel','Volver']],grid:1}:{t:`${a}, ¿a quién retas?`,h:'Si ganas a piedra, papel o tijera, cambian. Si pierdes, no pasa nada.',b:[],pick:pick('Retar')};
       if(g.act==='revancha')return{t,h:(Game.revs(g).length>1?'Puedes recuperar ':'Recuperas ')+Game.revs(g).map(x=>`${Game.gift(g,x)} (${x===g.active?'el primero que abriste':'el último que te robaron'})`).join(' o ')+'.',b:Game.revs(g).map((x,i)=>['rev'+x,`${Game.gift(g,x)} (${x===g.active?'el primero que abriste':'el último que te robaron'})`,!i])};
       if(g.act==='hielo')return{t:`¡${a}, regalo congelado!`,h:'Nadie lo puede tocar hasta su próximo turno.',b:[['hielo','Congelar',1]],grid:1};
-      if(g.act==='izq'||g.act==='der')return{t:`¡Todos le dan su regalo al ${g.act==='izq'?'siguiente':'anterior'}!`,h:`En el orden de la tabla: ${g.act==='izq'?'el último se lo da al primero':'el primero se lo da al último'}.${g.frozen.some(Boolean)?' Los congelados se saltan.':''}`,b:[['pass','Pasar los regalos',1]],grid:1};
+      if(isPass(g))return{t:`¡Todos le dan su regalo al ${g.act==='izq'?'siguiente':'anterior'}!`,h:'En el orden de la ronda.',b:[['pass','Pasar los regalos',1]],stage:passList(g)};
       if(g.act==='nada')return{t:'No pasa nada',h:tiene,b:[['stay','Seguir',1]],grid:1};
       if(g.mode==='pick')return{t:`¡Lo logró! ¿A quién le roba ${a}?`,h:'El regalo robado queda congelado hasta su próximo turno.',b:[],pick:pick('Robar')};
       const[rt,rh,o={}]=RETOS[g.reto],mes=g.reto==='mes',b=[];
@@ -680,7 +720,8 @@ function view(g){
       if(mes&&g.tm&&!g.ans)b.push(['ans','Ver respuesta']);
       return{t:`${a}, ¡reto!`,h:'Si lo logra, roba el regalo que quiera.',b,stage:`<div id="card"><h2>${rt}</h2><p>${rh}</p>${g.reto==='traba'?`<p class="big" style="font-size:clamp(24px,2.7vw,110px);max-width:none">${TRABAS[g.traba]}</p>`:''}${o.tries?`<p class="big" style="font-size:clamp(24px,3vw,52px)">${g.tries===1?'Queda 1 intento':`Quedan ${g.tries} intentos`}</p>`:''}${g.tm?'<div id="clock" class="big" role="timer"></div>':''}</div>`};
     }
-    case'res':return{t:g.title,h:(g.note?g.note+' ':'')+(g.mark.length>1?'Pásense los regalos antes de seguir.':''),b:[['next',g.turn+1<g.players.length?`Siguiente: ${g.players[g.order[g.turn+1]]}`:'Terminar la ronda',1]],grid:1};
+    case'res':if(isPass(g))return{t:g.title,h:'Busca tu nombre a la izquierda y dale tu regalo a quien indica la flecha.',b:[['next',g.turn+1<g.players.length?`Siguiente: ${g.players[g.order[g.turn+1]]}`:'Terminar la ronda',1]],stage:passList(g,1)};
+      return{t:g.title,h:(g.note?g.note+' ':'')+(g.mark.length>1?'Pásense los regalos antes de seguir.':''),b:[['next',g.turn+1<g.players.length?`Siguiente: ${g.players[g.order[g.turn+1]]}`:'Terminar la ronda',1]],grid:1};
     case'more':return{t:'¿Una ronda más?',h:`Ya jugaron ${g.rounds} rondas de caos.`,b:[['end','Terminar el juego',1],['more','Una más']],grid:1};
     default:return{t:'¡Regalos definitivos!',h:'Cada quien se queda con lo que tiene.',b:[['again','Jugar otra vez',1]],grid:1};
   }
@@ -705,9 +746,9 @@ const puppet=()=>{const b=$('box');if(b){b.innerHTML='<svg viewBox="160 50 300 3
 // En la pantalla grande, durante el caos, a la izquierda solo salen las personas de esa jugada.
 function focus(g){
   if(['open','opened'].includes(g.phase))return[g.active];
-  if(g.phase==='do'&&['izq','der'].includes(g.act))return g.order;
+  if(isPass(g))return null;
   if(!tv()&&g.phase!=='res'||!['do','res'].includes(g.phase))return null;
-  if(g.phase==='res')return['izq','der'].includes(g.act)?g.order:g.mark.length?g.mark:[g.active];
+  if(g.phase==='res')return g.mark.length?g.mark:[g.active];
   return[g.active,...g.sel,...(g.act==='revancha'?Game.revs(g).map(x=>g.hold.indexOf(x)):[])];
 }
 function card(k,x,{ice,now,on,edit,foot='<p class="st"></p>'}){
@@ -720,7 +761,7 @@ function board(){
   $('last').textContent=['spin','deal','own','ownres','opened','res','end','more'].includes(g.phase)||!g.log.length?'':'Antes: '+g.log.at(-1)+'.';
   const show=tv();$('act').innerHTML=show?'':v.b.map(([k,t,go])=>`<button data-k="${k}" class="${go?'go':''}">${esc(t)}</button>`).join('');
   $('stage').innerHTML=v.stage||'';puppet();
-  const only=focus(g),side=table(g);$('grid').hidden=!v.grid&&!v.pick&&!(only&&!v.stage);$('grid').className=only&&only.length<4?'few':'';
+  const only=focus(g),side=isPass(g)?null:table(g);$('grid').hidden=!v.grid&&!v.pick&&!(only&&!v.stage);$('grid').className=only&&only.length<4?'few':'';
   // En la pantalla grande no hay scroll: las columnas se ajustan para que quepan todos.
   const N=only?only.length:g.players.length,C=Math.ceil(N/(side&&N>8||N>14?3:2));$('grid').style.setProperty('--c',C);$('grid').style.setProperty('--r',Math.ceil(N/C));
   $('side').hidden=!side||!$('grid').hidden&&!show&&!only;$('side').innerHTML=side||'';$('mid').className=$('side').hidden?'':'two';
