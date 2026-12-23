@@ -157,7 +157,7 @@ dialog .row{justify-content:flex-end}
 .tv #turn{margin-bottom:clamp(14px,2vw,34px)}
 .tv #wheel{width:min(100%,66vh,60rem)}
 .tv #grid{grid-template-columns:repeat(var(--c),minmax(0,1fr))}
-.tv #grid svg{height:clamp(1.6rem,calc((100vh - 14rem)/var(--r) - 7.5rem),10rem);margin-top:.2rem}
+.tv #grid svg{height:clamp(2.2rem,calc((100vh - 11rem)/var(--r) - 7rem),10rem);margin-top:.2rem}
 .tv #grid .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tv #grid>li{padding:.5rem}
 .tv.alone #play:not([hidden])~#lostp{display:flex;gap:1rem;align-items:center;position:fixed;z-index:3;left:16px;bottom:16px;background:#fff;color:var(--ink);border-radius:20px;padding:.8rem;max-width:26rem;box-shadow:0 6px 0 #3a061055}
 #lostp .qr{width:8rem;flex:none}#lostp p{margin:0 0 .4rem}#lostp .big{font-size:1.4rem}
@@ -197,12 +197,23 @@ dialog .row{justify-content:flex-end}
 }
 @media(max-width:899px){#side{margin-top:18px}}
 .tv #last{display:none}
+#turn.long h1{font-size:clamp(28px,2.9vw,58px)}
+.g{position:relative;z-index:2;display:flex;flex-direction:column}
+.icebox{position:absolute;inset:4% 14% 6%;border-radius:1rem;background:linear-gradient(135deg,#fffb 0 12%,#7fd0f599 12% 60%,#fff8 60% 68%,#7fd0f599 68%);border:3px solid #fff}
+.bit{position:absolute;left:50%;top:45%;z-index:3;pointer-events:none}.bit .fl{width:34px;height:34px;margin:-17px;stroke:#0b7fb8;display:block}
+#grid .bit .fl{height:34px!important;width:34px!important;margin:-17px!important}
+.paper{width:12px;height:18px;margin:-9px -6px;border-radius:2px}
+#ver{position:fixed;right:8px;bottom:3px;z-index:5;font-size:11px;line-height:1.2;opacity:.8;pointer-events:none}
+#run{position:fixed;left:0;top:0;z-index:6;width:clamp(110px,15vw,260px);pointer-events:none}#run svg{display:block;width:100%;height:auto;overflow:visible}
+#grid svg{overflow:visible}
+.tv #grid .st:empty{display:none}
 .tv #play{padding-bottom:0}
 .tv #grid.few{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,2vw,36px)}
 .tv #grid.few>li{flex:0 1 19rem;padding:1.2rem}
 .tv #grid.few svg{height:clamp(7rem,26vh,17rem)}.tv #grid.few .who{font-size:2rem}.tv #grid.few .gift{font-size:1.6rem}
 </style>
 <button id="net" aria-live="polite" hidden></button>
+<div id="ver"></div>
 <div id="load" hidden><div><p class="big" id="lt"></p><button id="lback">Volver al inicio</button></div></div>
 <main id="play" hidden>
   <section id="turn" aria-live="polite"><h1 id="tt"></h1><p id="hint"></p><p id="last"></p></section>
@@ -222,7 +233,7 @@ dialog .row{justify-content:flex-end}
 <script src="lib/qrcode.js"></script>
 <script id="logic">
 // Reglas del juego, sin tocar la pantalla. Personas por índice; cada regalo lleva el índice de quien lo abrió.
-// Fases: spin → deal · own → ownres · openspin → open · sorteo → act → do → res · more → end
+// Fases: spin → deal · own → ownres · openspin → open → opened · sorteo → act → do → res · more → end
 const ACTS={ // texto en la ruleta, título, peso
   azar:['Al azar','cambias con alguien al azar',14],
   libre:['Tú decides','tú decides',14],
@@ -284,9 +295,9 @@ const Game={
   // Pasa a la siguiente persona, o a la siguiente etapa si ya pasaron todos.
   next(g){
     const from=g.phase;g.turn++;g.active=-1;g.mode='';g.sel=[];g.mark=[];
-    if(g.turn<g.players.length){if(from==='res')return this.begin(g);g.phase={deal:'spin',open:'openspin'}[from];if(g.turn===g.players.length-1)this.name(g);return} // si solo falta una persona, pasa directo
+    if(g.turn<g.players.length){if(from==='res')return this.begin(g);g.phase={deal:'spin',opened:'openspin'}[from];if(g.turn===g.players.length-1)this.name(g);return} // si solo falta una persona, pasa directo
     if(from==='deal'){g.phase='own';g.own=[]}
-    else if(from==='open'||g.round<g.rounds){g.round++;g.passed=false;this.start(g,'sorteo')}
+    else if(from==='opened'||g.round<g.rounds){g.round++;g.passed=false;this.start(g,'sorteo')}
     else g.phase='more';
   },
   more(g){g.rounds++;g.round++;g.passed=false;this.start(g,'sorteo')},
@@ -301,7 +312,7 @@ const Game={
     const c=this.mix(g,g.own);
     g.steps=c.length===2?[`${g.players[c[0]]} cambia con ${g.players[c[1]]}`]:c.map((p,k)=>`${g.players[p]} le da el suyo a ${g.players[c[(k+1)%c.length]]}`);
   },
-  open(g,what){const p=g.active;g.hold[p]=p;if(what)g.what[p]=what;g.log.push(`${g.players[p]} abrió ${what||'su regalo'}`);this.next(g)},
+  open(g,what){const p=g.active;g.hold[p]=p;if(what)g.what[p]=what;g.phase='opened';g.mark=[];g.title=`${g.players[p]} abrió ${what||'su regalo'}`;g.log.push(g.title);return{open:p}},
   // Ruleta de acciones: el tamaño de cada porción es su probabilidad real en ese momento.
   action(g){
     const o=this.options(g),w=o.map(a=>ACTS[a][2]);let r=this.rnd(g,w.reduce((a,b)=>a+b)),at=0;
@@ -317,31 +328,33 @@ const Game={
   done(g,mark,title){g.phase='res';g.mode='';g.sel=[];g.mark=mark;g.title=title;g.log.push(title)},
   swap(g,a,b){[g.hold[a],g.hold[b]]=[g.hold[b],g.hold[a]]},
   azar(g){
-    const o=this.others(g),q=o[this.rnd(g,o.length)],p=g.active;this.swap(g,p,q);
-    this.done(g,[p,q],`${g.players[p]} cambia con ${g.players[q]}`);return this.fxNames(g,o,q);
+    const o=this.others(g),q=o[this.rnd(g,o.length)],p=g.active,then=this.moving(g,[p,q]);this.swap(g,p,q);
+    this.done(g,[p,q],`${g.players[p]} cambia con ${g.players[q]}`);return{...this.fxNames(g,o,q),then};
   },
   dos(g){
-    const f=this.free(g),[a,b]=this.mix(g,f);this.swap(g,a,b);
+    const f=this.free(g),[a,b]=this.mix(g,f),then=this.moving(g,[a,b]);this.swap(g,a,b);
     this.done(g,[a,b],`${g.players[a]} cambia con ${g.players[b]}`);
-    return{slots:[f.indexOf(a),f.indexOf(b)],labels:f.map(i=>g.players[i])};
+    return{slots:[f.indexOf(a),f.indexOf(b)],labels:f.map(i=>g.players[i]),then};
   },
+  // Foto de los regalos antes de moverse, para animar el cambio.
+  moving(g,who,steal){return{who,hold:[...g.hold],steal}},
   // Alguien toma a propósito el regalo de otra persona: cuenta como robo para la revancha.
   take(g,q,why){
-    const p=g.active,x=g.hold[q];g.last[q]=x;this.swap(g,p,q);
-    this.done(g,[p,q],`${g.players[p]} ${why} ${this.gift(g,x)} a ${g.players[q]}`);
+    const p=g.active,x=g.hold[q],fx=this.moving(g,[p,q],1);g.last[q]=x;this.swap(g,p,q);
+    this.done(g,[p,q],`${g.players[p]} ${why} ${this.gift(g,x)} a ${g.players[q]}`);return fx;
   },
-  libre(g,q){this.take(g,q,'le quita')},
-  duelo(g,q,won){won?this.take(g,q,'gana el duelo y le quita'):this.done(g,[],`${g.players[q]} gana el duelo y conserva su regalo`)},
-  revancha(g,x){this.take(g,g.hold.indexOf(x),'se cobra la revancha y le quita')},
-  robo(g,q){this.take(g,q,'cumple el reto y le roba');g.frozen[g.active]=true},
+  libre(g,q){return this.take(g,q,'le quita')},
+  duelo(g,q,won){if(won)return this.take(g,q,'gana el duelo y le quita');this.done(g,[],`${g.players[q]} gana el duelo y conserva su regalo`)},
+  revancha(g,x){return this.take(g,g.hold.indexOf(x),'se cobra la revancha y le quita')},
+  robo(g,q){const p=g.active,fx=this.take(g,q,'cumple el reto y le roba');g.frozen[p]=true;return{...fx,then:{freeze:p,who:[p,q]}}},
   miss(g){if(--g.tries<=0)this.fail(g)},
   fail(g){this.done(g,[],`${g.players[g.active]} no logra el reto y sigue con lo suyo`)},
-  hielo(g){g.frozen[g.active]=true;this.done(g,[g.active],`${g.players[g.active]} congela ${this.gift(g,g.hold[g.active])}`)},
+  hielo(g){g.frozen[g.active]=true;this.done(g,[g.active],`${g.players[g.active]} congela ${this.gift(g,g.hold[g.active])}`);return{freeze:g.active,who:[g.active]}},
   stay(g){this.done(g,[],`${g.players[g.active]} se queda con ${this.gift(g,g.hold[g.active])}`)},
   // La lista va en el orden de los asientos: el siguiente es quien está a la izquierda.
   pass(g,d){
-    const f=this.free(g),h=[...g.hold];f.forEach((p,k)=>g.hold[f[(k+d+f.length)%f.length]]=h[p]);g.passed=true;
-    this.done(g,f,`Todos pasan su regalo a la ${d>0?'izquierda':'derecha'}`);
+    const f=this.free(g),h=[...g.hold],fx=this.moving(g,this.all(g));f.forEach((p,k)=>g.hold[f[(k+d+f.length)%f.length]]=h[p]);g.passed=true;
+    this.done(g,f,`Todos pasan su regalo a la ${d>0?'izquierda':'derecha'}`);return fx;
   }
 };
 </script>
@@ -357,6 +370,9 @@ const CFG=window.SANTA_CONFIG||{},LETRAS='BCDFGHJKMNPQRSTVWXYZ23456789';
 const secret=k=>{if(/^sb_secret_/.test(k))return true;try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'}catch{return false}};
 const cfgBad=!CFG.url||!CFG.key?'Falta poner la URL y la clave pública de Supabase en config.js. Mientras tanto, puedes jugar en un solo aparato.'
   :secret(CFG.key)?'La clave de config.js es secreta. Bórrala, cámbiala en Supabase y usa la pública.':'';
+const APP='1.0.0'; // súbela en cada publicación: se ve en la esquina y los aparatos la comparan
+const VER=APP.split('.').reduce((a,n)=>a*1000+ +n,0);$('ver').textContent='v'+APP;
+let synced=false,old=false;
 let room='',client=null,ch=null,joined=false,connecting=false,lost=0,ready=false,dirty=false,writing=false,born=0;
 const net=t=>{$('net').textContent=room?`${room} · ${t}`:'';$('net').hidden=!room};
 // Cada aparato anuncia si es teléfono o pantalla; así todos saben quién está conectado.
@@ -368,14 +384,15 @@ const mode=()=>{const c=document.body.classList;c.toggle('tv',tv());c.toggle('al
 const control=v=>{solo=v;try{sessionStorage.setItem('santa:control',v?'1':'')}catch{}mode();draw()};
 function who(){
   if(!joined||!ch)return;
+  versions(Object.entries(ch.presenceState()).filter(([k])=>k!==me).map(([,v])=>v[0]?.v||0));
   const all=Object.entries(ch.presenceState()).filter(([k])=>k!==me).map(([,v])=>v[0]),n=all.filter(d=>d?.phone).length,big=all.some(d=>d&&!d.phone);
   const t=n===1?'1 teléfono conectado':n?`${n} teléfonos conectados`:'Sin teléfono';
-  net(phone?(big?'Pantalla conectada':'Sin pantalla'):t);
+  net(old?'Recarga el otro aparato':phone?(big?'Pantalla conectada':'Sin pantalla'):t);
   $('stat').textContent=n?t:'Esperando un teléfono…';$('share').classList.toggle('ok',n>0);
   if(n>phones&&$('qd').open)$('qd').close();
   phones=n;mode();
 }
-const link=()=>location.href.split('#')[0]+'#'+room;
+const link=()=>location.origin+location.pathname+'#'+room;
 async function connect(){
   if(cfgBad||connecting)return;connecting=true;lost=Date.now();joined=false;net('Conectando…');
   try{
@@ -388,10 +405,15 @@ async function connect(){
      .subscribe(st=>{
        if(c!==ch)return;
        joined=st==='SUBSCRIBED';lost=Date.now();net(joined?'Conectado':'Reconectando…');if(!joined){phones=0;mode()}
-       if(joined){c.track({phone}).catch(()=>{});hello();if(ready)push()}
+       if(joined){c.track({phone,v:VER}).catch(()=>{});hello();if(ready)push()}
      });
   }catch{net('Sin conexión')}
   connecting=false;
+}
+// Si otro aparato tiene una versión más nueva, este se recarga solo; si tiene una vieja, avisa.
+function versions(vs){
+  old=vs.some(v=>v<VER);const top=Math.max(0,...vs);
+  if(top>VER&&new URLSearchParams(location.search).get('v')!==String(top))location.replace(location.pathname+'?v='+top+'#'+room);
 }
 const hello=()=>{if(joined)ch.send({type:'broadcast',event:'hello',payload:{}}).catch(()=>{})};
 async function push(){
@@ -406,7 +428,7 @@ async function push(){
 // Gana la versión más nueva; si dos aparatos tocan a la vez, ambos se quedan con la misma.
 function receive(d){
   if(!d||typeof d.s!=='string')return;
-  const first=!ready||Date.now()-born<4000;
+  const first=!synced;synced=true;
   if(!ready||d.rev>S.rev||d.rev===S.rev&&d.by>S.by){
     let o;try{o=JSON.parse(d.s)}catch{return}
     if(!Array.isArray(o?.names))return;
@@ -427,14 +449,15 @@ const fix=g=>{if(g?.phase==='cspin')g.turn?Game.begin(g):g.phase='sorteo';return
 function act(f){
   if(playing)return;
   S.past.push(pack());if(S.past.length>15)S.past.shift();
-  const fx=f(S.game);S.fx=fx?.labels?.length>1?{...fx,id:me+S.rev}:null;commit();scrollTo(0,0);
+  let fx=f(S.game);if(fx?.labels?.length<2)fx=fx.then;S.fx=fx?{...fx,id:me+S.rev}:null;commit();scrollTo(0,0);
 }
 const step=f=>{if(!playing){f(S.game);S.fx=null;commit()}};
 
 /* ---- Dibujo ---- */
 const cols=[['#17877e','#0e6660','#ffd53d'],['#2f5fd0','#2045a0','#ffb3c1'],['#f08a24','#c4660c','#fff'],['#7a3fb0','#592a86','#ffd53d'],['#e0457b','#b32b5c','#fff'],['#3f9b46','#2b7232','#ff9d9d'],['#38a9d6','#1f82aa','#fff']];
-const box=(i,ice)=>{const[a,b,r]=cols[i%7];return`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M24 46h72v44q0 5-5 5H29q-5 0-5-5z" fill="${a}"/><path d="M76 46h20v44q0 5-5 5H76z" fill="${b}"/><rect x="18" y="32" width="84" height="18" rx="4" fill="${a}"/><path d="M18 46h84v4H18z" fill="${b}"/><path d="M53 32h14v63H53z" fill="${r}" stroke="${b}"/><path d="M60 32C38 2 18 12 30 25q8 8 30 7zM60 32C82 2 102 12 90 25q-8 8-30 7z" fill="${r}" stroke="${b}"/>${ice?'<rect x="10" y="4" width="100" height="94" rx="12" fill="#7fd0f5" opacity=".6"/><path d="M22 40V20q0-6 6-6h18M24 52v6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':''}</svg>`};
-const wrap='<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M24 46h72v44q0 5-5 5H29q-5 0-5-5z" fill="#c4122f"/><rect x="18" y="32" width="84" height="18" rx="4" fill="#8d0a20"/><path d="M53 32h14v63H53z" fill="#ffd53d"/><path d="M60 32C38 2 18 12 30 25q8 8 30 7zM60 32C82 2 102 12 90 25q-8 8-30 7z" fill="#ffd53d"/></svg>';
+const box=(i,ice)=>{const[a,b,r]=cols[i%7];return`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M24 46h72v44q0 5-5 5H29q-5 0-5-5z" fill="${a}"/><path d="M76 46h20v44q0 5-5 5H76z" fill="${b}"/><path d="M53 48h14v47H53z" fill="${r}" stroke="${b}"/><g class="lid"><rect x="18" y="32" width="84" height="18" rx="4" fill="${a}"/><path d="M18 46h84v4H18z" fill="${b}"/><path d="M53 32h14v18H53z" fill="${r}" stroke="${b}"/><path d="M60 32C38 2 18 12 30 25q8 8 30 7zM60 32C82 2 102 12 90 25q-8 8-30 7z" fill="${r}" stroke="${b}"/></g>${ice?'<rect x="10" y="4" width="100" height="94" rx="12" fill="#7fd0f5" opacity=".6"/><path d="M22 40V20q0-6 6-6h18M24 52v6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':''}</svg>`};
+const wrap='<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M24 46h72v44q0 5-5 5H29q-5 0-5-5z" fill="#c4122f"/><g fill="#ffd53d" stroke="#8d0a20" stroke-width="1.5"><path d="M53 48h14v47H53z"/><g class="lid"><rect x="18" y="32" width="84" height="18" rx="4" fill="#8d0a20"/><path d="M53 32h14v18H53z"/><path d="M60 32C38 2 18 12 30 25q8 8 30 7zM60 32C82 2 102 12 90 25q-8 8-30 7z"/></g></g></svg>';
+const FLAKE='<svg class="fl" viewBox="0 0 24 24" role="img" aria-label="Congelado" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 3 3-3M9 20.5l3-3 3 3"/></svg>';
 const WC=[['#fff','#3a0610'],['#17877e','#fff'],['#ffd53d','#3a0610'],['#8d0a20','#fff']];
 function wheel(labels,w=labels.map(()=>1)){
   const n=labels.length,sum=w.reduce((a,b)=>a+b),pt=d=>[200+196*Math.sin(d*Math.PI/180),200-196*Math.cos(d*Math.PI/180)].map(v=>v.toFixed(2)).join(' ');let a=0;
@@ -444,12 +467,12 @@ function wheel(labels,w=labels.map(()=>1)){
 }
 const slots=(a,b,s='')=>`<div id="slots"><div class="big ${s}">${esc(a)}</div><p>intercambia con</p><div class="big ${s}">${esc(b)}</div></div>`;
 
+const head=t=>{$('tt').textContent=t;$('turn').className=t.length>36?'long':''};
 let playing=false,seen=null;const clocks={};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // Saca los nombres uno a uno (unos 3 segundos cada uno) y los lleva a la tabla.
 async function drawNames(fx){
-  playing=true;seen=fx.id;const c=document.body.classList;c.add('busy','draw');
-  $('setup').hidden=true;$('play').hidden=false;$('grid').hidden=true;
+  document.body.classList.add('draw');$('grid').hidden=true;
   $('tt').textContent='¿En qué orden van?';$('hint').textContent=$('last').textContent='';
   $('act').innerHTML='<button data-k="skip">Saltar la animación</button>';
   $('stage').innerHTML='<div id="box"></div>';puppet();$('mid').className='two';$('side').hidden=false;
@@ -470,13 +493,70 @@ async function drawNames(fx){
   }
   for(const x of[slip,svg,lid])x.getAnimations().forEach(a=>a.cancel());
   $('tt').textContent=`¡Empieza ${fx.labels[0]}!`;$('act').innerHTML='';rows[0].className='on1 now';await wait(1800);
-  playing=false;c.remove('busy','draw');draw();
 }
 async function play(fx){
-  if(fx.draw)return drawNames(fx);
-  playing=true;seen=fx.id;document.body.classList.add('busy');
-  $('setup').hidden=true;$('play').hidden=false;$('grid').hidden=true;
-  $('tt').textContent=fx.slots?'¿Quién cambia con quién?':'Girando…';$('hint').textContent=$('last').textContent='';
+  playing=true;seen=fx.id;const c=document.body.classList;c.add('busy');
+  $('setup').hidden=true;$('play').hidden=false;
+  try{for(let f=fx;f;f=f.then)await(f.draw?drawNames:f.hold?moveGifts:'freeze'in f?freezeGift:'open'in f?openGift:spin)(f)}catch(e){console.error(e)}
+  playing=false;c.remove('busy','draw');draw();
+}
+// Pone en pantalla solo a estas personas, con los regalos indicados.
+function lineup(ids,hold,ice){
+  const g=S.game,C=ids.length<4?ids.length:Math.ceil(ids.length/(ids.length>8?3:2)),G=$('grid');
+  $('stage').innerHTML='';$('hint').textContent=$('last').textContent='';head(g.title);
+  G.hidden=false;G.className=ids.length<4?'few':'';G.style.setProperty('--c',C);G.style.setProperty('--r',Math.ceil(ids.length/C));
+  G.innerHTML=ids.map(p=>card(p,hold[p],{ice:ice(p),now:p===g.active})).join('');
+  if(!tv())$('side').hidden=true;$('mid').className=$('side').hidden?'':'two';
+  return[...G.children];
+}
+const mid=e=>{const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
+// Los regalos vuelan de una persona a otra. Si es robo, el regalo enmascarado va a buscarlo.
+async function moveGifts(f){
+  const g=S.game,cells=lineup(f.who,f.hold,p=>g.frozen[p]&&f.then?.freeze!==p),gs=cells.map(c=>c.querySelector('.g'));
+  if(still())return wait(900);
+  await wait(700);
+  const to=f.who.map(p=>f.who.findIndex(q=>g.hold[q]===f.hold[p])),D=gs.map((e,i)=>{const a=mid(e),b=mid(gs[to[i]]);return[b[0]-a[0],b[1]-a[1]]});
+  let run;
+  if(f.steal){
+    run=document.createElement('div');run.id='run';run.innerHTML='<svg viewBox="160 50 300 330" aria-hidden="true"></svg>';const c=$('guy').cloneNode(true);c.removeAttribute('id');run.firstChild.append(c);
+    document.body.append(run);const a=mid(gs[0]),b=mid(gs[1]),hop=(x,y,k,s)=>({transform:`translate(-50%,-50%) translate(${x}px,${y-(k%2?26:0)}px) rotate(${k%2?7:-7}deg) scaleX(${s})`}),path=(p,q,s)=>[0,1,2,3,4,5,6].map(k=>hop(p[0]+(q[0]-p[0])*k/6,p[1]+(q[1]-p[1])*k/6,k,s)),way=b[0]<a[0]?-1:1;
+    await run.animate(path(a,b,way),{duration:900,fill:'forwards'}).finished;
+    run.animate(path(b,a,-way),{duration:1300,fill:'forwards'});
+  }
+  await Promise.all(gs.map((e,i)=>{
+    if(to[i]===i)return;const[x,y]=D[i],up=(i%2?1:-1)*Math.min(110,40+Math.abs(x)*.2);
+    return e.animate([{transform:'none'},{transform:`translate(${x/2}px,${y/2+up}px) scale(1.12) rotate(${i%2?-10:10}deg)`},{transform:`translate(${x}px,${y}px)`}],{duration:1300,easing:'ease-in-out',fill:'forwards'}).finished;
+  }));
+  run?.remove();await wait(500);
+}
+const bits=(host,n,make)=>{for(let i=0;i<n;i++){const e=document.createElement('div');e.className='bit';make(e,i);host.append(e)}};
+async function freezeGift(f){
+  const g=S.game,cells=lineup(f.who,g.hold,p=>g.frozen[p]&&p!==f.freeze),c=cells[f.who.indexOf(f.freeze)],e=c.querySelector('.g');
+  if(still())return wait(700);
+  await wait(400);
+  bits(e,12,(b,i)=>{b.innerHTML=FLAKE;const a=i/12*Math.PI*2,R=170+i%3*40;b.animate([{transform:`translate(${Math.cos(a)*R}px,${Math.sin(a)*R}px) scale(1.6) rotate(0)`,opacity:0},{opacity:1,offset:.3},{transform:'translate(0,0) scale(.5) rotate(220deg)',opacity:0}],{duration:1100,delay:i*45,fill:'both',easing:'ease-in'})});
+  await wait(900);
+  const ice=document.createElement('div');ice.className='icebox';e.append(ice);
+  ice.animate([{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:900,easing:'ease-out',fill:'both'});
+  c.animate([{},{background:'#cdeeff'}],{duration:900,fill:'forwards'});
+  await wait(950);
+  await e.animate([0,-5,5,-4,4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:350}).finished;await wait(600);
+}
+async function openGift(f){
+  const g=S.game,p=f.open,[c]=lineup([p],{[p]:null},()=>false),e=c.querySelector('.g'),name=g.what[p]||'¡Sorpresa!';head(`${g.players[p]} abre su regalo…`);
+  if(!still()){
+    await wait(300);await e.animate([0,-7,7,-7,7,-5,5,0].map(d=>({transform:`rotate(${d}deg)`})),{duration:900}).finished;
+    e.querySelector('.lid').animate([{transform:'none',opacity:1},{transform:'translate(34px,-50px) rotate(38deg)',opacity:0}],{duration:600,easing:'ease-out',fill:'forwards'});
+    const K=['#ffd53d','#17877e','#e0457b','#2f5fd0','#fff','#c4122f'];
+    bits(e,34,(b,i)=>{b.style.background=K[i%6];b.classList.add('paper');const a=-Math.PI/2+(i/33-.5)*2.4,R=150+i*37%150;b.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*R}px,${Math.sin(a)*R}px) rotate(${i*70}deg)`,opacity:1,offset:.45,easing:'ease-in'},{transform:`translate(${Math.cos(a)*R*1.25}px,${Math.sin(a)*R+300}px) rotate(${i*150}deg)`,opacity:0}],{duration:1900,fill:'both',easing:'ease-out'})});
+  }
+  head(g.title);const n=document.createElement('div');n.className='gift';n.textContent=name;e.append(n);
+  if(!still())n.animate([{transform:'translateY(-40px) scale(.1)',opacity:0},{transform:'translateY(-70px) scale(1.5) rotate(-4deg)',opacity:1,offset:.5},{transform:'rotate(-2deg)',opacity:1}],{duration:1100,easing:'ease-out'});
+  await wait(2000);
+}
+async function spin(fx){
+  $('grid').hidden=true;
+  head(fx.slots?'¿Quién cambia con quién?':'Girando…');$('hint').textContent=$('last').textContent='';
   if(fx.slots){
     const L=fx.labels,[a,b]=fx.slots;$('stage').innerHTML=slots(L[0],L[1]);const[x,y]=$('slots').querySelectorAll('.big');
     let i=0,j=1;
@@ -495,7 +575,6 @@ async function play(fx){
     await wait(still()?300:4600);
     $('tt').textContent=`¡${fx.labels[fx.at]}!`;await wait(1500);
   }
-  playing=false;document.body.classList.remove('busy');draw();
 }
 function draw(){
   mode();if(playing||!ready)return;
@@ -522,6 +601,7 @@ function view(g){
     case'ownres':return{t:'Cambien sus regalos',h:'Todavía sin abrir.',b:[['opening','Listo, a abrir',1]],stage:`<div id="card"><ul id="steps">${g.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`};
     case'openspin':return{t:g.turn?'¿Quién abre ahora?':'¡A abrir los regalos!',h:`${f} por abrir.`,b:girar,stage:names()};
     case'open':return{t:`${a}, ¡abre tu regalo!`,h:ult+'Pasa al frente y muéstralo.',b:[['open','Escribir qué le tocó',1]],grid:1};
+    case'opened':return{t:g.title,h:'',b:[['next',g.turn+1<g.players.length?'Siguiente persona':'Listo, ¡al caos!',1]],grid:1};
     case'sorteo':return{t:g.round===1?'¡Empieza el caos!':`¡Ronda ${g.round}!`,h:'Vamos a sacar los nombres de la caja. Ese será el orden de la ronda.',b:[['draw','Sacar los nombres',1]],stage:'<div id="box"></div>'};
     case'act':{const o=Game.options(g);return{t:`${a}, ¿qué te toca?`,h:`Ronda ${g.round} de ${g.rounds}. ${ult}`,b:[['action','Girar la ruleta',1]],stage:wheel(o.map(x=>ACTS[x][0]),o.map(x=>ACTS[x][2]))}}
     case'do':{
@@ -548,12 +628,11 @@ function view(g){
 }
 // Tabla de la derecha: orden, regalo, bloqueos y de quién es el turno.
 function table(g){
-  const row=(cls,n,name,right)=>`<li class="${cls}">${n?`<i>${n}</i>`:''}<span>${/ice/.test(cls)?flake:''}${esc(name)}</span>${right}</li>`,gift=i=>`<b>${esc(g.what[g.hold[i]]||'Regalo '+(g.hold[i]+1))}</b>`;
+  const row=(cls,n,name,right)=>`<li class="${cls}">${n?`<i>${n}</i>`:''}<span>${/ice/.test(cls)?FLAKE:''}${esc(name)}</span>${right}</li>`,gift=i=>`<b>${esc(g.what[g.hold[i]]||'Regalo '+(g.hold[i]+1))}</b>`;
   let h='',rows=null;
-  const flake='<svg class="fl" viewBox="0 0 24 24" role="img" aria-label="Congelado" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 3 3-3M9 20.5l3-3 3 3"/></svg>';
   if(['spin','deal'].includes(g.phase)){
     h='Regalos';rows=g.players.map((p,i)=>{const k=g.order.indexOf(i),now=i===g.active;return row('nn '+(now?'now':k<g.turn?'':'void'),0,p,`<small>${now?'Su turno':k<g.turn?'Ya tiene regalo':'Falta'}</small>`)});
-  }else if(['openspin','open'].includes(g.phase)){
+  }else if(['openspin','open','opened'].includes(g.phase)){
     h='Regalos';rows=g.players.map((p,i)=>row('nn '+(i===g.active?'now':g.hold[i]===null?'void':''),0,p,g.hold[i]===null?`<small>${i===g.active?'Abriendo…':'Sin abrir'}</small>`:gift(i)));
   }else if(g.phase==='sorteo'){h=`Orden de la ronda ${g.round}`;rows=g.players.map((_,k)=>row('void',k+1,'',''))}
   else if(['act','do','res'].includes(g.phase)){
@@ -564,27 +643,37 @@ function table(g){
 const puppet=()=>{const b=$('box');if(b){b.innerHTML='<svg viewBox="160 50 300 330" aria-hidden="true"></svg><div id="slip" class="big"></div>';const c=$('guy').cloneNode(true);c.removeAttribute('id');b.firstChild.append(c)}};
 // En la pantalla grande, durante el caos, a la izquierda solo salen las personas de esa jugada.
 function focus(g){
+  if(['open','opened'].includes(g.phase))return[g.active];
   if(!tv()||!['do','res'].includes(g.phase)||g.phase==='do'&&['izq','der'].includes(g.act))return null;
   if(g.phase==='res')return g.mark.length?g.mark:[g.active];
   return[g.active,...g.sel,...(g.act==='revancha'?Game.revs(g).map(x=>g.hold.indexOf(x)):[])];
 }
+function card(k,x,{ice,now,on,edit,foot='<p class="st"></p>'}){
+  const g=S.game,n=x===null?'':esc(g.what[x]||'Regalo '+(x+1));
+  return`<li class="${now?'now':ice?'ice':''}${on?' new':''}"><div class="who big">${esc(g.players[k])}</div><div class="g">${x===null?wrap:box(x,ice)}${x===null?'':edit?`<button class="gift" data-name="${x}" aria-label="Corregir el nombre del regalo de ${esc(g.players[k])}">${n}</button>`:`<div class="gift">${n}</div>`}</div>${foot}</li>`;
+}
 function board(){
   const g=S.game,v=view(g);
-  $('tt').textContent=v.t;$('hint').textContent=v.h;
-  $('last').textContent=['spin','deal','own','ownres','res','end','more'].includes(g.phase)||!g.log.length?'':'Antes: '+g.log.at(-1)+'.';
+  head(v.t);$('hint').textContent=v.h;
+  $('last').textContent=['spin','deal','own','ownres','opened','res','end','more'].includes(g.phase)||!g.log.length?'':'Antes: '+g.log.at(-1)+'.';
   const show=tv();$('act').innerHTML=show?'':v.b.map(([k,t,go])=>`<button data-k="${k}" class="${go?'go':''}">${esc(t)}</button>`).join('');
   $('stage').innerHTML=v.stage||'';puppet();
   const only=focus(g),side=table(g);$('grid').hidden=!v.grid&&!v.pick&&!(only&&!v.stage);$('grid').className=only&&only.length<4?'few':'';
   // En la pantalla grande no hay scroll: las columnas se ajustan para que quepan todos.
-  const N=only?only.length:g.players.length,C=Math.ceil(N/(side||N>14?3:2));$('grid').style.setProperty('--c',C);$('grid').style.setProperty('--r',Math.ceil(N/C));
+  const N=only?only.length:g.players.length,C=Math.ceil(N/(side&&N>8||N>14?3:2));$('grid').style.setProperty('--c',C);$('grid').style.setProperty('--r',Math.ceil(N/C));
   $('side').hidden=!side||!$('grid').hidden&&!show;$('side').innerHTML=side||'';$('mid').className=$('side').hidden?'':'two';
   $('grid').innerHTML=$('grid').hidden?'':g.players.map((p,k)=>{
     if(only&&!only.includes(k))return'';
-    const x=g.hold[k],ice=g.frozen[k],now=k===g.active,c0=v.pick?.(k)??(ice?'Congelado':''),c=show&&Array.isArray(c0)?(c0[2]?'Es el que trajo':''):c0;
-    return`<li class="${now?'now':ice?'ice':''}${g.mark.includes(k)||g.sel.includes(k)?' new':''}"><div class="who big">${esc(p)}</div>${x===null?wrap:box(x,ice)}${x===null?'':show?`<div class="gift">${esc(g.what[x]||'Regalo '+(x+1))}</div>`:`<button class="gift" data-name="${x}" aria-label="Corregir el nombre del regalo de ${esc(p)}">${esc(g.what[x]||'Regalo '+(x+1))}</button>`}${Array.isArray(c)?`<button class="rob${c[2]?' on':''}" data-p="${k}"${c.length>2?` aria-pressed="${c[2]}"`:''} aria-label="${c[0]}: ${esc(p)}">${c[0]}</button>`:`<p class="st">${c}</p>`}</li>`}).join('');
+    const ice=g.frozen[k],now=k===g.active,c0=v.pick?.(k)??(ice?'Congelado':''),c=show&&Array.isArray(c0)?(c0[2]?'Es el que trajo':''):c0;
+    return card(k,g.hold[k],{ice,now,edit:!show,on:g.mark.includes(k)||g.sel.includes(k),foot:Array.isArray(c)?`<button class="rob${c[2]?' on':''}" data-p="${k}"${c.length>2?` aria-pressed="${c[2]}"`:''} aria-label="${c[0]}: ${esc(g.players[k])}">${c[0]}</button>`:`<p class="st">${c}</p>`})}).join('');
   $('undo').disabled=!S.past.length;$('log').innerHTML=g.log.map(t=>`<li>${esc(t)}</li>`).join('');
   tick();
+  // Al abrir un regalo, el teléfono pide el nombre de una vez.
+  const key=g.phase==='open'&&!show?'p'+g.active:'';
+  if(asked&&key!==asked&&$('dg').open)$('dg').close();
+  if(key&&key!==asked)DO.open();asked=key;
 }
+let asked='';
 // Cronómetro: cada aparato cuenta desde que recibe la señal.
 function tick(){
   const g=S.game,c=$('clock');if(!c||!g?.tm)return;

@@ -38,6 +38,11 @@ python3 -m http.server 8000
 
 Abre `http://localhost:8000`.
 
+## Versión
+
+La constante `APP` de `index.html` se ve en la esquina inferior derecha. Súbela en cada publicación: si un aparato
+tiene una versión anterior, se recarga solo.
+
 ## Librerías incluidas
 
 - `lib/supabase.js`: @supabase/supabase-js 2.121.0 (MIT)
