@@ -41,6 +41,7 @@ main{max-width:1800px;margin:auto;padding:clamp(16px,2.4vw,44px)}
 .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
 .wide{margin-bottom:1.4rem}
 #share{display:flex;gap:1rem;align-items:center;background:var(--pink);border-radius:16px;padding:.7rem;margin-bottom:1rem}
+#share.ok{background:var(--sun)}#stat{font-weight:800}
 #share .qr{width:7.5rem;flex:none}.qr svg{display:block;width:100%;height:auto;border-radius:8px}
 #code{margin:0;font-size:2.8rem;letter-spacing:.08em}
 #jc{text-transform:uppercase}#jc::placeholder{text-transform:none}
@@ -89,11 +90,11 @@ summary{min-height:44px;padding:.6rem 0;font-weight:800;cursor:pointer}
     </svg>
   </div>
   <div id="panel" class="panel">
-    <div id="share"><div class="qr" role="img"></div><div><p class="note">Escanea con el teléfono, o escribe este código:</p><p class="big" id="code"></p></div></div>
+    <div id="share"><div class="qr" role="img"></div><div><p class="note">Escanea con el teléfono, o escribe este código:</p><p class="big" id="code"></p><p class="note" id="stat" role="status">Esperando un teléfono…</p></div></div>
     <h2 id="cnt">¿Quiénes juegan?</h2>
     <form id="add"><input id="nm" autocomplete="off" maxlength="200" placeholder="Nombre, o varios con comas" aria-label="Nombre del jugador"><button class="go">Agregar</button></form>
     <ul id="names"></ul>
-    <div class="row"><p class="note" id="sample">Nombres de ejemplo: bórralos y pon los tuyos.</p><button class="link" id="clear">Borrar todos</button></div>
+    <button class="link" id="clear">Borrar todos</button>
     <p class="note">Escríbelos como están sentados: después de cada nombre va quien tiene a su izquierda. Con ‹ mueves a alguien un puesto antes.</p>
     <details><summary>Acciones del caos</summary><div id="acts" class="ticks"></div></details>
     <details><summary>Mini retos</summary><div id="retos" class="ticks"></div></details>
@@ -301,7 +302,7 @@ const Game={
 const $=i=>document.getElementById(i),me=Math.random().toString(36).slice(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-let S={names:['Ana','Beto','Carla','Diego','Elena','Felipe'],sample:true,acts:Object.keys(ACTS),retos:Object.keys(RETOS),game:null,past:[],fx:null,rev:0,by:''};
+let S={names:[],acts:Object.keys(ACTS),retos:Object.keys(RETOS),game:null,past:[],fx:null,rev:0,by:''};
 
 /* ---- Partida compartida: cada código es un canal público de Supabase Realtime, sin tablas ---- */
 const CFG=window.SANTA_CONFIG||{},LETRAS='BCDFGHJKMNPQRSTVWXYZ23456789';
@@ -310,19 +311,32 @@ const cfgBad=!CFG.url||!CFG.key?'Falta poner la URL y la clave pública de Supab
   :secret(CFG.key)?'La clave de config.js es secreta. Bórrala, cámbiala en Supabase y usa la pública.':'';
 let room='',client=null,ch=null,joined=false,connecting=false,lost=0,ready=false,dirty=false,writing=false,born=0;
 const net=t=>{$('net').textContent=room?`${room} · ${t}`:'';$('net').hidden=!room};
+// Cada aparato anuncia si es teléfono o pantalla; así todos saben quién está conectado.
+const phone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
+let phones=0;
+function who(){
+  if(!joined||!ch)return;
+  const all=Object.entries(ch.presenceState()).filter(([k])=>k!==me).map(([,v])=>v[0]),n=all.filter(d=>d?.phone).length,big=all.some(d=>d&&!d.phone);
+  const t=n===1?'1 teléfono conectado':n?`${n} teléfonos conectados`:'Sin teléfono';
+  net(phone?(big?'Pantalla conectada':'Sin pantalla'):t);
+  $('stat').textContent=n?t:'Esperando un teléfono…';$('share').classList.toggle('ok',n>0);
+  if(n>phones&&$('qd').open)$('qd').close();
+  phones=n;
+}
 const link=()=>location.href.split('#')[0]+'#'+room;
 async function connect(){
   if(cfgBad||connecting)return;connecting=true;lost=Date.now();joined=false;net('Conectando…');
   try{
     client??=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:false,autoRefreshToken:false}});
     const old=ch;ch=null;if(old)await client.removeChannel(old);
-    const c=ch=client.channel('santa-'+room,{config:{broadcast:{self:false,ack:true}}});
+    const c=ch=client.channel('santa-'+room,{config:{broadcast:{self:false,ack:true},presence:{key:me}}});
     c.on('broadcast',{event:'state'},m=>c===ch&&receive(m.payload))
      .on('broadcast',{event:'hello'},()=>c===ch&&ready&&push())
+     .on('presence',{event:'sync'},()=>c===ch&&who())
      .subscribe(st=>{
        if(c!==ch)return;
        joined=st==='SUBSCRIBED';lost=Date.now();net(joined?'Conectado':'Reconectando…');
-       if(joined){hello();if(ready)push()}
+       if(joined){c.track({phone}).catch(()=>{});hello();if(ready)push()}
      });
   }catch{net('Sin conexión')}
   connecting=false;
@@ -352,7 +366,7 @@ function adopt(o,first){
   S={...S,...o};if(first){seen=S.fx?.id;if(S.game?.tm)clocks[S.game.tm]=-1e9}
   local();draw();
 }
-const local=()=>{try{const s=JSON.stringify(S);localStorage.setItem('santa:'+room,s);localStorage.setItem('santa:lista',JSON.stringify({names:S.names,sample:S.sample,acts:S.acts,retos:S.retos}));localStorage.setItem('santa:ultima',room)}catch{}};
+const local=()=>{try{const s=JSON.stringify(S);localStorage.setItem('santa:'+room,s);localStorage.setItem('santa:lista',JSON.stringify({names:S.names,acts:S.acts,retos:S.retos}));localStorage.setItem('santa:ultima',room)}catch{}};
 const stored=k=>{try{return JSON.parse(localStorage.getItem('santa:'+k))}catch{return null}};
 const commit=()=>{S.rev++;S.by=me;local();push();draw()};
 const pack=()=>JSON.stringify(S.game);
@@ -412,7 +426,7 @@ const ticks=(o,on,p)=>Object.entries(o).map(([k,[n]])=>`<label for="${p}-${k}"><
 function setup(){
   $('cnt').textContent=S.names.length?`${S.names.length} jugadores`:'¿Quiénes juegan?';
   $('names').innerHTML=S.names.map((n,i)=>`<li>${i?`<button data-up="${i}" aria-label="Mover a ${esc(n)} un puesto antes">‹</button>`:''}<span>${esc(n)}</span><button data-i="${i}" aria-label="Quitar a ${esc(n)}">×</button></li>`).join('');
-  $('sample').style.visibility=S.sample?'':'hidden';$('clear').hidden=!S.names.length;
+  $('clear').hidden=!S.names.length;
   $('acts').innerHTML=ticks(ACTS,S.acts,'a');$('retos').innerHTML=ticks(RETOS,S.retos,'r');
 }
 
@@ -519,9 +533,9 @@ $('add').onsubmit=e=>{e.preventDefault();addNames();$('nm').focus()};
 $('names').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const n=S.names;
   if(b.dataset.up){const i=+b.dataset.up;[n[i-1],n[i]]=[n[i],n[i-1]];commit();$('names').querySelector(`[data-up="${i-1}"]`)?.focus();return}
-  n.splice(+b.dataset.i,1);S.sample=S.sample&&n.length>0;commit();
+  n.splice(+b.dataset.i,1);commit();
 };
-$('clear').onclick=()=>{S.names=[];S.sample=false;commit();$('nm').focus()};
+$('clear').onclick=()=>{S.names=[];commit();$('nm').focus()};
 for(const k of['acts','retos'])$(k).onchange=e=>{S[k]=[...$(k).querySelectorAll('input:checked')].map(x=>x.value);const id=e.target.id;commit();$(id)?.focus()};
 $('start').onclick=()=>{
   if($('nm').value.trim()){addNames();if($('err').textContent)return}
@@ -539,7 +553,7 @@ const clean=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
 function enter(code,create){
   room=code;born=Date.now();history.replaceState(null,'','#'+code);$('home').hidden=true;
   const o=create?null:stored(code);
-  if(create)S={...S,...stored('lista'),rev:1,by:me};
+  if(create){const l=stored('lista');S={...S,...(l?.sample?{}:l),rev:1,by:me}} // recuerda la última lista real de este aparato
   if(create||o){ready=true;adopt(o||{},true)}
   else if(cfgBad)return home(cfgBad);
   else{
