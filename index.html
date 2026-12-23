@@ -343,9 +343,11 @@ const Game={
       g.reto=g.deck.pop();g.tries=RETOS[g.reto][2]?.tries||0;g.tm=null;g.ans=false;
       g.traba=this.rnd(g,TRABAS.length);g.mes=this.rnd(g,12);
     }
-    return{labels:o.map(a=>ACTS[a][0]),w,at,act:1};
+    // Revancha con una sola opción: no hay nada que elegir, se recupera de una vez.
+    const one=g.act==='revancha'&&this.revs(g).length===1;
+    return{labels:o.map(a=>ACTS[a][0]),w,at,act:1,then:one?this.revancha(g,this.revs(g)[0]):undefined};
   },
-  done(g,mark,title){g.phase='res';g.mode='';g.sel=[];g.mark=mark;g.title=title;g.log.push(title)},
+  done(g,mark,title,log=title){g.phase='res';g.mode='';g.sel=[];g.mark=mark;g.title=title;g.note='';g.log.push(log)},
   swap(g,a,b){[g.hold[a],g.hold[b]]=[g.hold[b],g.hold[a]]},
   azar(g){
     const o=this.others(g),q=o[this.rnd(g,o.length)],p=g.active,then=this.moving(g,[p,q]);this.swap(g,p,q);
@@ -365,7 +367,10 @@ const Game={
   },
   libre(g,q){return this.take(g,q,'le quita')},
   duelo(g,q,won){if(won)return this.take(g,q,'gana el duelo y le quita');this.done(g,[],`${g.players[q]} gana el duelo y conserva su regalo`);return{snd:'fail'}},
-  revancha(g,x){return this.take(g,g.hold.indexOf(x),'se cobra la revancha y le quita')},
+  revancha(g,x){
+    const p=g.active,q=g.hold.indexOf(x),fx=this.moving(g,[p,q],1),n=this.gift(g,x),note=x===p?'Es el primer regalo que abriste.':'Es el último que te robaron.';
+    g.last[q]=x;this.swap(g,p,q);this.done(g,[p,q],`${g.players[p]}, ¡recuperas ${n}!`,`${g.players[p]} recuperó ${n}, que tenía ${g.players[q]}`);g.note=note;return fx;
+  },
   robo(g,q){const p=g.active,fx=this.take(g,q,'cumple el reto y le roba');g.frozen[p]=true;return{...fx,then:{freeze:p,who:[p,q]}}},
   miss(g){return--g.tries<=0?this.fail(g):{snd:'clunk'}},
   fail(g){this.done(g,[],`${g.players[g.active]} no logra el reto y sigue con lo suyo`);return{snd:'fail'}},
@@ -390,7 +395,7 @@ const CFG=window.SANTA_CONFIG||{},LETRAS='BCDFGHJKMNPQRSTVWXYZ23456789';
 const secret=k=>{if(/^sb_secret_/.test(k))return true;try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'}catch{return false}};
 const cfgBad=!CFG.url||!CFG.key?'Falta poner la URL y la clave pública de Supabase en config.js. Mientras tanto, puedes jugar en un solo aparato.'
   :secret(CFG.key)?'La clave de config.js es secreta. Bórrala, cámbiala en Supabase y usa la pública.':'';
-const APP='1.2.0'; // súbela en cada publicación: se ve en la esquina y los aparatos la comparan
+const APP='1.2.1'; // súbela en cada publicación: se ve en la esquina y los aparatos la comparan
 const VER=APP.split('.').reduce((a,n)=>a*1000+ +n,0);$('ver').textContent='v'+APP;
 let synced=false,old=false;
 let room='',client=null,ch=null,joined=false,connecting=false,lost=0,ready=false,dirty=false,writing=false,born=0;
@@ -540,7 +545,7 @@ async function play(fx){
 // Pone en pantalla solo a estas personas, con los regalos indicados.
 function lineup(ids,hold,ice){
   const g=S.game,C=ids.length<4?ids.length:Math.ceil(ids.length/(ids.length>8?3:2)),G=$('grid');
-  $('stage').innerHTML='';$('hint').textContent=$('last').textContent='';head(g.title);
+  $('stage').innerHTML='';$('hint').textContent=g.note||'';$('last').textContent='';head(g.title);
   G.hidden=false;G.className=ids.length<4?'few':'';G.style.setProperty('--c',C);G.style.setProperty('--r',Math.ceil(ids.length/C));
   G.innerHTML=ids.map(p=>card(p,hold[p],{ice:ice(p),now:p===g.active})).join('');
   if(!tv())$('side').hidden=true;$('mid').className=$('side').hidden?'':'two';
@@ -650,7 +655,7 @@ function view(g){
       if(g.act==='dos')return{t:'Dos personas al azar cambian',h:'Puede salir cualquiera que no esté congelado.',b:[['dos','¡Que salgan los nombres!',1]],stage:slots('?','?')};
       if(g.act==='libre')return g.mode==='pick'?{t:`${a}, ¿con quién cambias?`,h:tiene,b:[['back','Volver']],pick:pick('Cambiar')}:{t,h:`${tiene} Puede cambiarlo o quedarse así.`,b:[['pick','Cambiar con alguien',1],['stay','Quedarse así']],grid:1};
       if(g.act==='duelo')return g.sel.length?{t:`${a} contra ${q}`,h:`Piedra, papel o tijera. Si gana ${a}, se lleva ${Game.gift(g,g.hold[g.sel[0]])}.`,b:[['won',`Ganó ${a}`,1],['lost',`Ganó ${q}`],['unsel','Volver']],grid:1}:{t:`${a}, ¿a quién retas?`,h:'Si ganas a piedra, papel o tijera, cambian. Si pierdes, no pasa nada.',b:[],pick:pick('Retar')};
-      if(g.act==='revancha')return{t,h:tiene+' Puede recuperar '+Game.revs(g).map(x=>`${Game.gift(g,x)} (${x===g.active?'el primero que abrió':'el último que le robaron'})`).join(' o ')+'.',b:Game.revs(g).map((x,i)=>['rev'+x,`${Game.gift(g,x)} (${x===g.active?'el primero que abrió':'el último que le robaron'})`,!i])};
+      if(g.act==='revancha')return{t,h:(Game.revs(g).length>1?'Puedes recuperar ':'Recuperas ')+Game.revs(g).map(x=>`${Game.gift(g,x)} (${x===g.active?'el primero que abriste':'el último que te robaron'})`).join(' o ')+'.',b:Game.revs(g).map((x,i)=>['rev'+x,`${Game.gift(g,x)} (${x===g.active?'el primero que abriste':'el último que te robaron'})`,!i])};
       if(g.act==='hielo')return{t:`¡${a}, regalo congelado!`,h:'Nadie lo puede tocar hasta su próximo turno.',b:[['hielo','Congelar',1]],grid:1};
       if(g.act==='izq'||g.act==='der')return{t:`¡Todos a la ${g.act==='izq'?'izquierda':'derecha'}!`,h:`Cada quien pasa su regalo a la persona de ese lado.${g.frozen.some(Boolean)?' Los congelados se saltan.':''}`,b:[['pass','Pasar los regalos',1]],grid:1};
       if(g.act==='nada')return{t:'No pasa nada',h:tiene,b:[['stay','Seguir',1]],grid:1};
@@ -661,7 +666,7 @@ function view(g){
       if(mes&&g.tm&&!g.ans)b.push(['ans','Ver respuesta']);
       return{t:`${a}, ¡reto!`,h:'Si lo logra, roba el regalo que quiera.',b,stage:`<div id="card"><h2>${rt}</h2><p>${rh}</p>${g.reto==='traba'?`<p class="big" style="font-size:clamp(24px,3vw,52px);max-width:none">${TRABAS[g.traba]}</p>`:''}${o.tries?`<p class="big" style="font-size:clamp(24px,3vw,52px)">${g.tries===1?'Queda 1 intento':`Quedan ${g.tries} intentos`}</p>`:''}${g.tm?'<div id="clock" class="big" role="timer"></div>':''}</div>`};
     }
-    case'res':return{t:g.title,h:g.mark.length>1?'Pásense los regalos antes de seguir.':'',b:[['next',g.turn+1<g.players.length?`Siguiente: ${g.players[g.order[g.turn+1]]}`:'Terminar la ronda',1]],grid:1};
+    case'res':return{t:g.title,h:(g.note?g.note+' ':'')+(g.mark.length>1?'Pásense los regalos antes de seguir.':''),b:[['next',g.turn+1<g.players.length?`Siguiente: ${g.players[g.order[g.turn+1]]}`:'Terminar la ronda',1]],grid:1};
     case'more':return{t:'¿Una ronda más?',h:`Ya jugaron ${g.rounds} rondas de caos.`,b:[['end','Terminar el juego',1],['more','Una más']],grid:1};
     default:return{t:'¡Regalos definitivos!',h:'Cada quien se queda con lo que tiene.',b:[['again','Jugar otra vez',1]],grid:1};
   }
